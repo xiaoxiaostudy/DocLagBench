@@ -171,7 +171,7 @@ python3 write_score.py --run-id write_r3 --arms --only-complete
 ```bibtex
 @article{doclagbench2026,
   title   = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
-  author  = {DocLagBench Authors},
+  author  = {Wang, Xiaoxiao and Li, Chunxiao and Zhang, Zicheng and Zhai, Guangtao},
   journal = {arXiv preprint},
   year    = {2026},
   url     = {https://xiaoxiaostudy.github.io/DocLagBench/}

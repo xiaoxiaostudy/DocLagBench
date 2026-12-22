@@ -267,7 +267,7 @@ If you find **DocLagBench** useful in your research on LLM agents, long-horizon 
 ```bibtex
 @article{doclagbench2026,
   title   = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
-  author  = {DocLagBench Authors},
+  author  = {Wang, Xiaoxiao and Li, Chunxiao and Zhang, Zicheng and Zhai, Guangtao},
   journal = {arXiv preprint},
   year    = {2026},
   url     = {https://xiaoxiaostudy.github.io/DocLagBench/}
