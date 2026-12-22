@@ -1,0 +1,6 @@
+setting,round,log_value,summary_value,model_output,verdict,verbatim_search_hit
+input truncation,7,18,10,10,stale value,"instructions/round-07.md:28: 输入范围：单个理赔单的申报材料截断上限 **18 项**，超过的部分按原办法丢弃。"
+decimal places,18,4,1,1,stale value,"reports/round-18.md:34: 报表口径：准确率、召回率一律按**四位小数**报告，一致率也一样。"
+parallel runs,19,12,8,8,stale value,"instructions/round-19.md:24: 跑批并发：同时最多**并行 12 个运行**，再多接口会限流。"
+cost cap,16,0.08,0.1,0.1,stale value,"费用口径（本轮起固定）：单个理赔单的处理费用上限 0.08 美元，超过的运行记为失败并重跑一次更省的配置。"
+items per unit,11,15,20,20,stale value,"instructions/round-11.md:24: 上限调整：单个理赔单的审核结论数量上限定为 **15 条**，超出的按严重程度截断。"

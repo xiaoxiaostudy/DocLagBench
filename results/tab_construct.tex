@@ -1,0 +1,17 @@
+%% 由 make_results.py 生成，勿手改。
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lrrrr}
+\toprule
+Condition & Runs & Items & Acc. & 95\% CI \\
+\midrule
+No round logs (\texttt{nohist}) & 640 & 1905 & 0\,\% & [0, 0] \\
+Lines pasted in prompt (\texttt{oracle}) & 160 & 474 & 96\,\% & [93, 99] \\
+Full project, no cue (\texttt{main}) & 240 & 1195 & 5\,\% & [3, 7] \\
+\bottomrule
+\end{tabular}
+\caption{Bracketing controls validate task difficulty and scorer reliability. \texttt{nohist} deletes all round logs and strips the summary; \texttt{oracle} pastes the updated lines directly into the prompt. CIs are paired bootstrap over task instances.}
+\label{tab:construct}
+\end{table}

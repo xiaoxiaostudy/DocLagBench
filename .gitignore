@@ -1,0 +1,27 @@
+# Environment & credentials (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+
+# Deterministically generated benchmark workspaces (rebuild anytime via `python3 gen_pipe.py build` / `python3 gen.py build`)
+projects_pipe/
+projects/
+
+# Local model evaluation logs & trajectories
+runs_local/
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS metadata
+.DS_Store
+Thumbs.db

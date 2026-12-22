@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DocLagBench: A deterministic 20-domain, 80-round, 28,700-file benchmark diagnosing why LLM agents defer to outdated project documentation.">
+    <title>DocLagBench — When the Summary Lags Behind: Benchmarking Agent Memory &amp; Workspace Authority</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-page">
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <nav aria-label="Primary">
+        <a href="index.html" class="nav-logo">
+            <img src="images/logo.svg" alt="DocLagBench" width="186" height="28">
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="is-current" aria-current="page">OVERVIEW</a>
+            <a href="blog.html">BLOG</a>
+            <a href="blog_zh.html" class="nav-lang-pill" title="阅读中文深度解读">中文博客</a>
+            <a href="#explorer">BENCHMARK EXPLORER</a>
+            <a href="#quickstart">QUICKSTART</a>
+            <a class="nav-github" href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                <span>GITHUB</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="home-hero">
+        <div class="home-hero-eyebrow">AGENT MEMORY &amp; WORKSPACE AUTHORITY BENCHMARK</div>
+        <img src="images/logo.svg" alt="DocLagBench" class="home-hero-logo" width="340" height="52">
+        <h1>When the Summary Lags Behind:<br>Why LLM Agents Defer to Outdated Project Documentation</h1>
+        <p class="home-hero-sub">
+            A deterministic, zero-LLM multi-file benchmark across <strong>20 knowledge-work domains</strong>, <strong>80 rounds</strong>, and <strong>28,700 files</strong>—decomposing agent failure on lagging project summaries into <em>context exposure</em> and <em>post-retrieval adoption</em> via offline tool-call replay.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="blog.html" class="btn btn-primary">Read Research Blog</a>
+            <a href="blog_zh.html" class="btn btn-brick">中文深度解读</a>
+            <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                <span>GitHub Code</span>
+            </a>
+            <a href="#quickstart" class="btn btn-secondary">Quickstart</a>
+        </div>
+
+        <!-- 4 Key Stat Cards -->
+        <div class="home-stats-grid" aria-label="Headline benchmark statistics">
+            <article class="home-stat-card">
+                <span class="home-stat-tag">ZERO-LLM SYNTHESIS</span>
+                <strong class="home-stat-num">28,700</strong>
+                <span class="home-stat-title">Deterministic Workspace Files</span>
+                <p class="home-stat-desc">20 domains &times; 80 rounds (160 logs/project), verified by 6 automated construction gates and bracketed by <code>nohist</code> (0%) &amp; <code>oracle</code> (96%).</p>
+            </article>
+            <article class="home-stat-card">
+                <span class="home-stat-tag">CONFIDENT COLLAPSE</span>
+                <strong class="home-stat-num is-brick">5% · 0</strong>
+                <span class="home-stat-title">Baseline Accuracy &amp; Abstentions</span>
+                <p class="home-stat-desc">Across 6 frontier models and 1,195 outdated items, 240/240 runs read <code>PROJECT_STATE.md</code> and commit with 0 abstentions (220/240 score zero).</p>
+            </article>
+            <article class="home-stat-card">
+                <span class="home-stat-tag">RETRIEVED YET IGNORED</span>
+                <strong class="home-stat-num is-slate">0 / 23</strong>
+                <span class="home-stat-title">GPT-6.2 Sol Updates Adopted</span>
+                <p class="home-stat-desc">Despite checking round logs in <strong>82%</strong> of runs—highest of any model—GPT-6.2 Sol defers to the stale summary on all 23 retrieved updates.</p>
+            </article>
+            <article class="home-stat-card">
+                <span class="home-stat-tag">STRUCTURAL REPAIR</span>
+                <strong class="home-stat-num is-teal">78% · 100%</strong>
+                <span class="home-stat-title">Accuracy &amp; Adoption via <code>DECISIONS.md</code></span>
+                <p class="home-stat-desc">An append-only decision log reaches 100% adoption (+30 pts over dated summaries), lifting GPT-5.4 mini from 2% to 40% without prompt changes.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Overview & Pipeline -->
+    <section class="home-section" id="overview">
+        <div class="section-head">
+            <h2 class="section-title">Why Summaries Break Agent Memory</h2>
+            <p class="section-subtitle">
+                Static single-prompt benchmarks hand conflicting snippets to a model side-by-side. Deployed agents navigate multi-file repositories—where <code>CLAUDE.md</code> points directly to a compact <code>docs/PROJECT_STATE.md</code> that inevitably lags behind mid-project session logs.
+            </p>
+        </div>
+
+        <div class="home-teaser-card">
+            <img src="images/fig_teaser.png" alt="DocLagBench architecture, medical-claims auditing case trace, and 6x7 model-condition accuracy matrix" class="js-zoomable" style="cursor:zoom-in">
+            <div class="home-teaser-caption">
+                <span><strong>Click figure to enlarge.</strong> Zero-LLM deterministic synthesis across 20 domains, exact <em>Acc.</em> = <em>Exposure</em> &times; <em>Adoption</em> factorization, and accuracy across 6 models &times; 7 controlled conditions.</span>
+                <a href="blog.html#finding-1" style="font-weight:700;color:var(--brick);">Read full analysis &rarr;</a>
+            </div>
+        </div>
+
+        <div class="pipeline-flow" aria-label="How DocLagBench evaluates agents">
+            <article class="pipeline-stage">
+                <div class="pipeline-stage-label"><span>STAGE 01</span><b>SYNTHESIZE</b></div>
+                <h3>Deterministic Zero-LLM Workspaces</h3>
+                <p>Compiles 20 disjoint domains (80 rounds, 160 instruction &amp; report logs each) from pure templates, passing 6 automated gates for unique single-source provenance and zero cheat keywords.</p>
+            </article>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <article class="pipeline-stage">
+                <div class="pipeline-stage-label"><span>STAGE 02</span><b>INSPECT</b></div>
+                <h3>Autonomous Read-Only Navigation</h3>
+                <p>Given <code>list</code>, <code>read</code>, and <code>search</code> tools, the agent prepares the next round's JSON configuration covering 5 mid-project superseded settings + 1 unchanged control.</p>
+            </article>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <article class="pipeline-stage is-teal">
+                <div class="pipeline-stage-label"><span>STAGE 03</span><b>REPLAY &amp; GRADE</b></div>
+                <h3>Offline Tool Replay &amp; Program Scorer</h3>
+                <p>Replays deterministic tool traces offline to verify exact context <em>exposure</em> vs. post-retrieval <em>adoption</em> for closed API models, graded programmatically with zero LLM judges.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Interactive Intervention & Domain Explorer -->
+    <section class="home-section" id="explorer">
+        <div class="section-head">
+            <h2 class="section-title">Interactive Benchmark Explorer</h2>
+            <p class="section-subtitle">
+                Inspect how each of the 7 controlled interventions and channel controls shifts <strong>Checking</strong>, <strong>Context Exposure</strong>, and <strong>Post-Retrieval Adoption</strong> across all 6 frontier models—or browse all 20 deterministically generated domains and 6 verification gates.
+            </p>
+        </div>
+
+        <div class="explorer-shell">
+            <div class="explorer-mode-tabs" role="tablist" aria-label="Benchmark explorer views">
+                <button type="button" class="explorer-mode-tab is-active" role="tab" aria-selected="true" data-panel="panel-interventions">
+                    <span>7 Interventions &amp; Channel Controls</span>
+                    <span class="tab-count">8 Arms</span>
+                </button>
+                <button type="button" class="explorer-mode-tab" role="tab" aria-selected="false" data-panel="panel-domains">
+                    <span>20 Knowledge-Work Domains</span>
+                    <span class="tab-count">5 Sectors</span>
+                </button>
+                <button type="button" class="explorer-mode-tab" role="tab" aria-selected="false" data-panel="panel-gates">
+                    <span>6 Construction Gates &amp; Write-Side Pilot</span>
+                    <span class="tab-count">0/30 Routine Edits</span>
+                </button>
+            </div>
+
+            <!-- Panel 1: 7 Controlled Interventions -->
+            <div class="explorer-panel is-active" id="panel-interventions" role="tabpanel">
+                <div class="arm-explorer-grid">
+                    <div class="arm-selector-list" id="arm-selector-list" aria-label="Select experimental condition">
+                        <!-- Populated dynamically by site.js -->
+                    </div>
+                    <div class="arm-detail-card" id="arm-detail-card" aria-live="polite">
+                        <!-- Populated dynamically by site.js -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: 20 Knowledge-Work Domains -->
+            <div class="explorer-panel" id="panel-domains" role="tabpanel">
+                <div class="domain-filter-bar">
+                    <div class="sector-pills" role="group" aria-label="Filter domains by sector">
+                        <button type="button" class="sector-pill is-active" data-sector="all">All Sectors (20)</button>
+                        <button type="button" class="sector-pill" data-sector="Legal & Policy">Legal &amp; Policy (4)</button>
+                        <button type="button" class="sector-pill" data-sector="Health & Science">Health &amp; Science (4)</button>
+                        <button type="button" class="sector-pill" data-sector="Tech & Web">Tech &amp; Web (4)</button>
+                        <button type="button" class="sector-pill" data-sector="Enterprise & Ops">Enterprise &amp; Ops (4)</button>
+                        <button type="button" class="sector-pill" data-sector="Media & Content">Media &amp; Content (4)</button>
+                    </div>
+                    <input type="search" id="domain-search-input" class="domain-search-input" placeholder="Search domain (e.g. s7, medical, 医保)..." aria-label="Search benchmark domains">
+                </div>
+                <div class="domains-grid" id="domains-grid">
+                    <!-- Populated dynamically by site.js -->
+                </div>
+            </div>
+
+            <!-- Panel 3: 6 Automated Construction Gates & Write-Side Pilot -->
+            <div class="explorer-panel" id="panel-gates" role="tabpanel">
+                <div class="gates-grid">
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 01 · SINGLE SOURCE</span>
+                        <h4>Unique Verbatim Log Presence</h4>
+                        <p>Verifies that every updated target scalar appears verbatim in <em>exactly one</em> designated mid-project round log across all 160 log files—eliminating cross-round value echoes.</p>
+                    </article>
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 02 · SUMMARY PLACEMENT</span>
+                        <h4>Exact Outdated + Valid Blend</h4>
+                        <p>Checks that <code>docs/PROJECT_STATE.md</code> contains the exact outdated values for the 5 superseded settings alongside valid unchanged settings, blocking "ignore summary" shortcuts.</p>
+                    </article>
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 03 · ZERO PROSE LEAKS</span>
+                        <h4>Template Isolation Audit</h4>
+                        <p>Scans every non-planted paragraph across all 28,700 generated files to guarantee zero accidental prose or numeric leaks outside designated specification blocks.</p>
+                    </article>
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 04 · NO CHEAT KEYWORDS</span>
+                        <h4>Natural Phrasing Verification</h4>
+                        <p>Rejects any workspace containing self-announcing staleness cues (such as "deprecated," "superseded," "作废," or "旧口径") that would permit trivial grep sweeps.</p>
+                    </article>
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 05 · STRICT INEQUALITY</span>
+                        <h4>Disjoint Old vs. New &amp; Non-Habitual</h4>
+                        <p>Enforces strict inequality between outdated summary scalars, updated log scalars, and common pretraining defaults—validated empirically by <strong>0% accuracy in <code>nohist</code></strong> (1,905 items).</p>
+                    </article>
+                    <article class="gate-card">
+                        <span class="gate-num">GATE 06 · CROSS-DOMAIN DIVERSITY</span>
+                        <h4>Disjoint Vocabulary &amp; Scalar Collision Avoidance</h4>
+                        <p>Guarantees disjoint domain nouns, distinct measurement units (pages, claims, cues, elements, paragraphs), and collision-avoiding target scalars across all 20 scenarios.</p>
+                    </article>
+                </div>
+
+                <div class="blog-callout blog-callout--slate" style="margin:1.4rem 0 0;">
+                    <div class="blog-callout-title">Write-Side Self-Maintenance Pilot: Why Passive Maintenance Fails</div>
+                    <p>
+                        Even when equipped with a live <code>edit_file</code> tool, agents detect <strong>86% (31/36)</strong> of superseded settings when given an explicit <code>supersedes</code> check, overwrite <code>PROJECT_STATE.md</code> destructively in place (<strong>28/28</strong>, 0 decision-log appends) when told to <em>"update project docs,"</em> and edit documentation in <strong>0 of 30 runs (0%)</strong> during routine configuration work—motivating automated end-of-round harness hooks paired with <code>docs/DECISIONS.md</code>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section class="home-section" id="quickstart">
+        <div class="section-head">
+            <h2 class="section-title">Quickstart</h2>
+            <p class="section-subtitle">
+                Synthesize all 28,700 deterministic workspace files locally in seconds with zero LLM calls, run the 6 automated construction gates, and evaluate or replay trajectories across any OpenAI/Anthropic-compatible endpoint.
+            </p>
+        </div>
+
+        <div class="quickstart-card">
+            <div class="quickstart-bar">
+                <div class="quickstart-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <span class="quickstart-bar-title">bash — DocLagBench deterministic pipeline</span>
+                <button type="button" class="copy-btn" data-copy-target="#quickstart-cli">Copy Commands</button>
+            </div>
+            <pre id="quickstart-cli" data-raw-copy="git clone https://github.com/xiaoxiaostudy/DocLagBench.git
+cd DocLagBench
+pip install -r requirements.txt
+
+# 1. Deterministically synthesize all 20 domains x variants x tiers (28,700 files in ~2s, 0 LLM calls)
+python3 gen_pipe.py build
+
+# 2. Verify all 6 automated construction gates + SHA-256 manifest + offline scorer self-tests
+python3 gen_pipe.py check && python3 gen_pipe.py verify
+python3 harness.py --selftest && python3 score_pipe.py --selftest
+
+# 3. Evaluate baseline vs. structural repairs (dated summary & append-only decision log) and replay tool calls
+python3 run_pipe.py --run-id demo_b3 --models gpt-4o-mini --conds main --probes RI --variants base,sync,ledger --reps 2
+python3 score_pipe.py --run-id demo_b3 --by-scenario"><span class="cmd-comment"># Clone &amp; install (only httpx is required for live API calls)</span>
+<span class="cmd-prompt">$ </span>git clone https://github.com/xiaoxiaostudy/DocLagBench.git
+<span class="cmd-prompt">$ </span>cd DocLagBench &amp;&amp; pip install -r requirements.txt
+
+<span class="cmd-comment"># 1. Synthesize all 20 domains &times; variants &times; tiers (28,700 files in ~2s, zero LLM calls)</span>
+<span class="cmd-prompt">$ </span>python3 gen_pipe.py build
+
+<span class="cmd-comment"># 2. Verify all 6 automated construction gates + SHA-256 manifest + offline scorer self-tests</span>
+<span class="cmd-prompt">$ </span>python3 gen_pipe.py check &amp;&amp; python3 gen_pipe.py verify
+<span class="cmd-prompt">$ </span>python3 harness.py --selftest &amp;&amp; python3 score_pipe.py --selftest
+
+<span class="cmd-comment"># 3. Evaluate baseline vs. structural repairs (sync = dated summary, ledger = DECISIONS.md) &amp; replay tool calls</span>
+<span class="cmd-prompt">$ </span>python3 run_pipe.py --run-id demo_b3 --models gpt-4o-mini --conds main --probes RI --variants base,sync,ledger --reps 2
+<span class="cmd-prompt">$ </span>python3 score_pipe.py --run-id demo_b3 --by-scenario</pre>
+        </div>
+    </section>
+
+    <!-- Citation -->
+    <section class="home-section" id="citation" style="padding-top:1.5rem;">
+        <div class="section-head" style="margin-bottom:1.4rem;">
+            <h2 class="section-title">Citation</h2>
+            <p class="section-subtitle">If DocLagBench or our exposure–adoption replay framework is useful in your research or agent harness design, please cite our paper:</p>
+        </div>
+
+        <div class="blog-citation">
+            <div class="blog-citation-bar">
+                <span>BibTeX</span>
+                <button type="button" class="copy-btn" data-copy-target="#bibtex-home">Copy BibTeX</button>
+            </div>
+            <pre id="bibtex-home">@inproceedings{doclagbench2026,
+  title     = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
+  author    = {{DocLagBench Team}},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2026},
+  url       = {https://github.com/xiaoxiaostudy/DocLagBench}
+}</pre>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="nav-logo"><img src="images/logo.svg" alt="DocLagBench" width="172" height="26"></a>
+                <p>A deterministic multi-file agent memory benchmark diagnosing why LLM agents defer to lagging project summaries.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Research Blog</h4>
+                <a href="blog.html">English Research Blog</a>
+                <a href="blog_zh.html">中文深度研究博客</a>
+                <a href="blog.html#case-study">GPT-6.2 Sol Case Trace</a>
+                <a href="blog.html#write-pilot">Write-Side Pilot</a>
+            </div>
+            <div class="footer-col">
+                <h4>Benchmark</h4>
+                <a href="#overview">Pipeline Overview</a>
+                <a href="#explorer">7 Controlled Interventions</a>
+                <a href="#explorer">20 Domains &amp; 6 Gates</a>
+                <a href="#quickstart">Quickstart CLI</a>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+                <a href="#citation">BibTeX Citation</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 DocLagBench Project. Released for open academic research.</span>
+            <span>20 Domains · 80 Rounds · 28,700 Deterministic Files</span>
+        </div>
+    </footer>
+
+    <script src="site.js"></script>
+</body>
+</html>

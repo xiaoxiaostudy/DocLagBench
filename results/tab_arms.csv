@@ -1,0 +1,8 @@
+condition,type,accuracy_pct,delta_vs_baseline_pts,ci_95_low_pts,ci_95_high_pts,significant_95,checked_pct,exposed_pct,adopted_pct
+baseline,baseline,5,--,--,--,false,53,8,58
+stale premise,prompt_probe,0,-4,-6,-2,true,26,2,28
+"allow ""undecided""",prompt_probe,6,+1,-2,+4,false,60,22,25
+require citations,prompt_probe,22,+17,+12,+22,true,87,38,57
+dated summary,workspace_repair,48,+44,+39,+49,true,89,49,99
+decision log,workspace_repair,78,+73,+68,+79,true,50,78,100
+priority rule,prompt_probe,80,+76,+73,+78,true,99,83,97

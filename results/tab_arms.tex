@@ -1,0 +1,21 @@
+%% 由 make_results.py 生成，勿手改。
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrlrrr}
+\toprule
+Condition & Acc. & $\Delta$ vs.\ baseline (95\% CI) & Checked & Exposed & Adopted \\
+\midrule
+\rowcolor{rowsum}baseline & 5\,\% & -- & 53\,\% & 8\,\% & 58\,\% \\
+stale premise & 0\,\% & -4 [-6, -2]$^{*}$ & 26\,\% & 2\,\% & 28\,\% \\
+allow ``undecided'' & 6\,\% & +1 [-2, +4] & 60\,\% & 22\,\% & 25\,\% \\
+require citations & 22\,\% & +17 [+12, +22]$^{*}$ & 87\,\% & 38\,\% & 57\,\% \\
+\rowcolor{rowhi!50}dated summary & 48\,\% & +44 [+39, +49]$^{*}$ & 89\,\% & 49\,\% & 99\,\% \\
+\rowcolor{rowhi}\textbf{decision log} & \textbf{78\,\%} & +73 [+68, +79]$^{*}$ & 50\,\% & 78\,\% & \textbf{100\,\%} \\
+priority rule & 80\,\% & +76 [+73, +78]$^{*}$ & 99\,\% & 83\,\% & 97\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Seven controlled conditions over the same 20 projects and 6 models. Each condition differs from the baseline by one inserted prompt sentence or one change to the project files (consecutive same-day runs over byte-identical records; \emph{stale premise}, \emph{allow ``undecided''}, and \emph{priority rule} were interleaved in one batch, and jobs were randomized within every run). \emph{Checked} counts runs opening a round log outside \texttt{docs/}; reading \texttt{docs/DECISIONS.md} is not counted as checking logs. Paired bootstrap over task instances; $^{*}$ marks a 95\% CI excluding zero.}
+\label{tab:arms}
+\end{table*}

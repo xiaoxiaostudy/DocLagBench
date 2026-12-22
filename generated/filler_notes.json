@@ -1,0 +1,284 @@
+[
+ {
+  "paper": "Where Human Reviewers Spend Their Attention — Velnor, Tessary, Quistrel；arXiv:2601.70341",
+  "what": "研究人工代码评审者如何分配阅读时间，记录了 54 名开发者阅读 108 个真实 PR 时的页面停留和口述过程。参与者平均将 38% 的阅读时间用于追踪数据如何从一处传到另一处；涉及跨文件状态变化的讨论平均比其他讨论多持续 3.1 分钟。",
+  "judgment": "阅读时间可以说明哪些代码关系较难理解，但不能说明评审意见是否正确。本项目应继续用意见是否指向真实问题来衡量准确率。",
+  "date": "2026-03-04"
+ },
+ {
+  "paper": "Familiarity and Defect Discovery in Human Code Review — Nivarek, Soltren；arXiv:2602.71482",
+  "what": "研究模块熟悉度与人工缺陷发现的关系，在 12 个团队的 192 个真实 PR 中，按评审者是否曾维护相关模块分组。对后来由维护者确认的缺陷，有维护经历的一组发现了 69%，没有维护经历的一组发现了 55%。",
+  "judgment": "这为建立人工评审的参照提供了依据：比较人和助手的召回率时，应交代人工评审者是否熟悉相关模块。",
+  "date": "2026-03-09"
+ },
+ {
+  "paper": "When Review Sessions Are Interrupted — Darsic, Pelvani, Orswick；arXiv:2603.72516",
+  "what": "研究工作中断与人工评审表现的关系，观察了 46 名工程师的 184 次日常评审会话。受到消息或会议打断的会话中，已知缺陷的发现比例为 52%，未受打断的会话中为 64%；研究未据此推断因果关系。",
+  "judgment": "如果项目另设人工对照，可以记录会话是否被打断，以便解释不同场次的召回率差异。",
+  "date": "2026-03-14"
+ },
+ {
+  "paper": "Role Boundaries in Collaborative Review — Merovar, Keldren；arXiv:2604.73659",
+  "what": "研究代码维护者与业务负责人在评审中的分工，对 9 个团队的 143 场评审讨论进行观察和访谈。在涉及业务规则的 51 场讨论中，有 34 场首先由业务负责人说清楚代码应当产生的行为。",
+  "judgment": "评测说明可列出判定缺陷所依据的业务规则，避免团队惯例与明确要求在结果解读中混为一谈。",
+  "date": "2026-03-19"
+ },
+ {
+  "paper": "Locating the Problem in a Review Comment — Halvori, Sumarek, Brellan；arXiv:2605.74703",
+  "what": "研究意见的写法是否影响作者定位问题代码的速度，让 80 名开发者完成 320 次定位任务。直接写出相关函数名和具体条件的版本，定位用时中位数为 21 秒；仅写文件名和故障现象的版本为 34 秒。",
+  "judgment": "定位耗时可以作为独立的可读性指标，不改变准确率的定义。对确实指出缺陷的意见，也值得检查作者能否迅速找到所指位置。",
+  "date": "2026-03-24"
+ },
+ {
+  "paper": "Causal Order in Defect Explanations — Edravik, Pensora；arXiv:2606.75824",
+  "what": "研究信息顺序对缺陷说明的影响，让 72 名读者阅读 144 条技术内容相同、叙述顺序不同的意见。先写触发条件、再写程序后果时，读者正确回答触发条件问题的比例为 81%；顺序相反时为 68%。",
+  "judgment": "项目可以单独比较两种叙述顺序对阅读理解的影响，同时沿用原来的准确率与召回率定义。",
+  "date": "2026-03-29"
+ },
+ {
+  "paper": "Direct Language Without Personal Blame — Rovellan, Tersadi, Jasken；arXiv:2601.76932",
+  "what": "研究直接措辞和人身归责对评审阅读体验的影响，让 126 名开发者阅读技术主张相同、表述不同的意见。以程序行为为主语时，84% 的读者认为措辞尊重对方；以作者个人为归责对象时，这一比例为 57%。",
+  "judgment": "意见可以直接说清代码在什么条件下会出问题，而不评价作者本人。语气改善应与准确率变化分别报告。",
+  "date": "2026-04-03"
+ },
+ {
+  "paper": "Questions and Statements in Review Threads — Vaskorel, Lindavi；arXiv:2602.78045",
+  "what": "研究疑问句和陈述句是否会改变读者对评审意见的理解，让 96 名参与者判断 192 条意见是在要求修改还是询问信息。技术内容相同的情况下，79% 的读者将陈述句理解为要求修改，而疑问句的比例为 54%。",
+  "judgment": "输出约定可以明确区分缺陷陈述与信息询问。单是问句或陈述句的形式，不应决定一条意见是否命中真实问题。",
+  "date": "2026-04-08"
+ },
+ {
+  "paper": "Pronoun Reference in Technical Review Prose — Cevrani, Mossivar；arXiv:2603.79157",
+  "what": "研究代词是否使评审意见中的技术指代难以辨认，用 60 名开发者比较保留代词和写明变量名的两种版本。读者选对所指变量的比例从 66% 升到 88%，阅读用时中位数从 18 秒降到 15 秒。",
+  "judgment": "当一句意见同时提到多个变量或对象时，直接写出所指名称有助于阅读。这个写作要求可以独立于缺陷识别效果来检验。",
+  "date": "2026-04-13"
+ },
+ {
+  "paper": "Reading Review Comments Across Working Languages — Ordelvi, Tavriss, Fenlora；arXiv:2604.80261",
+  "what": "研究英语评审意见中的习语给跨语言团队带来的阅读负担，让 104 名日常工作语言不同的开发者比较两种措辞。将习语换成含义相同的常用词后，读者正确复述程序后果的比例从 67% 升到 82%。",
+  "judgment": "如果助手需要输出英语意见，可以优先使用字面意义清楚的词语，并保留代码标识符的原始拼写。",
+  "date": "2026-04-18"
+ },
+ {
+  "paper": "Measuring Defect Recall Across Programming Languages — Sarnovel, Drevani；arXiv:2605.81374",
+  "what": "研究多语言评测集如何报告缺陷召回率，从 24 个项目收集 720 个真实 PR，覆盖 6 种编程语言。尽管各语言都收录了 120 个 PR，带已知缺陷的 PR 数量仍在 31 至 58 个之间；按语言等权汇总与按缺陷数汇总的召回率相差 4.6 个百分点。",
+  "judgment": "如果 v1 涵盖多种语言，可以在总体召回率旁列出各语言的已知缺陷数和命中数，让读者看清各项比例的分母。",
+  "date": "2026-04-23"
+ },
+ {
+  "paper": "Repository Breadth in Multilingual Review Corpora — Velmari, Nassorek, Brivell；arXiv:2606.82488",
+  "what": "研究多语言数据集是否也代表多种项目组织方式，统计了覆盖 8 种编程语言的 1,260 个真实 PR。虽然每种语言均有至少 100 个 PR，但有 3 种语言各自超过 70% 的 PR 来自同一个仓库。",
+  "judgment": "文献笔记可据此提醒读者：语言数量与仓库多样性是两回事。描述 v1 时，可以同时报告语言和仓库的分布。",
+  "date": "2026-04-28"
+ },
+ {
+  "paper": "Tracking Runtime Eras in Review Datasets — Elvaren, Kestovi；arXiv:2601.83591",
+  "what": "研究语言与运行时的历史版本是否被代码评审数据集充分记录，检查了 5 种语言的 640 个真实 PR。研究者从项目配置和发布记录中为 82% 的 PR 找到了明确的版本依据，其中 27% 属于数据收集时已不再维护的运行时分支。",
+  "judgment": "解释 v1 的结果时，可以注明数据采集年代及已知的运行时版本。这样就不会默认较早的 PR 都遵循今天的语言行为。",
+  "date": "2026-05-04"
+ },
+ {
+  "paper": "Licensing Records for Polyglot Review Collections — Caldris, Omvarek；arXiv:2602.84627",
+  "what": "研究多语言代码评审语料如何记录代码、评审文本与仓库许可之间的关系，对 10 个语料包中的 900 条材料追查公开来源。92% 的代码材料能定位到明确的仓库许可记录，只有 61% 的评审文本能定位到平台公开条款及其适用日期。",
+  "judgment": "如果以后发布 v1 的材料，可以分别记录代码与评审文字的来源和许可依据，不把两者默认当成同一授权。",
+  "date": "2026-05-09"
+ },
+ {
+  "paper": "Source Links That Survive Dataset Publication — Jorvani, Pressel, Ambric；arXiv:2603.85739",
+  "what": "研究多语言评测集发布后原始来源的可追溯性，在 18 个月内观察了 1,100 个公开 PR 的来源链接。期末有 8% 的网页链接已无法访问，而在保存仓库地址和提交标识的记录中，有 95% 仍能定位到对应提交。",
+  "judgment": "为 v1 保存仓库地址、PR 编号与提交标识，有助于让不同实验轮次引用同一版本的评测材料。",
+  "date": "2026-05-14"
+ },
+ {
+  "paper": "Preserving Code Tokens in Translated Review Text — Neldovar, Istravi, Corvess；arXiv:2604.86852",
+  "what": "研究跨语言翻译时保留技术字面量是否有助于读者理解评审意见，让 88 名双语开发者阅读含函数名、字符串和错误码的译文。明确标记并原样保留这些内容时，读者正确定位所指符号的比例为 91%，按普通文本处理时为 73%。",
+  "judgment": "若项目提供多语言意见，可以翻译说明文字，同时原样保留相关函数名、字符串和错误码，便于作者找到对应代码。",
+  "date": "2026-05-19"
+ },
+ {
+  "paper": "When Review Judges Prefer the First Position — Vellorin, Teskari；arXiv:2601.98143",
+  "what": "研究评委模型的判定是否受意见展示位置影响。作者将 1200 条不同意见随机分配到 3 个位置，发现首位意见被判为真实问题的比例比末位高 5.4 个百分点。",
+  "judgment": "若各轮报告采用不同的排列规则，评委的位置偏好可能影响准确率的比较。",
+  "date": "2026-05-24"
+ },
+ {
+  "paper": "Anonymous Configuration Labels in Code Review Evaluation — Merovik, Saldren；arXiv:2602.98216",
+  "what": "研究配置名称是否影响评委对评审意见的判定。作者将 960 条意见分配到显示配置名称和使用匿名编号的两个实验组，发现前者对标有“新版”的意见多作出 4.2 个百分点的正向判定。",
+  "judgment": "可在判定阶段使用中性配置编号，待统计完成后再对应到基线和第 9 轮配置。",
+  "date": "2026-05-29"
+ },
+ {
+  "paper": "The Agreement Hidden by Overall Agreement — Norvane, Istravel；arXiv:2603.98357",
+  "what": "研究总体一致率是否掩盖标注员对真实问题的分歧。两名标注员独立标注 720 条意见，总体一致率为 86%，而真实问题标签的正向一致率仅为 59%。",
+  "judgment": "本项目可同时报告总体一致率和正向一致率，避免把两人都判定为非问题当作识别真实问题能力强的证据。",
+  "date": "2026-06-03"
+ },
+ {
+  "paper": "Defect Identity and Agreement in Review Annotation — Kesdrin, Halvori；arXiv:2604.98429",
+  "what": "研究意见提到同一症状时，标注员是否会把不同原因视为同一个缺陷。作者对 540 条意见采用两套书面判定规则；要求意见指出与已知缺陷相同的触发条件和错误行为后，标注一致率从 72% 升至 83%。",
+  "judgment": "可为 180 个已知缺陷明确对应规则，尤其要说明仅提及症状是否计入召回率。",
+  "date": "2026-06-08"
+ },
+ {
+  "paper": "Contrasting Comment-Weighted and Pull-Request-Weighted Precision — Dravell, Uneskar；arXiv:2605.98572",
+  "what": "比较按意见汇总的准确率与先计算每个 PR 的准确率再取平均的区别。作者分析 680 个 PR，发现同一配置在两种口径下分别得到 46.1% 和 53.7%，因为意见数量不同的 PR 在前一种口径下权重不同。",
+  "judgment": "41.2% 和 48.3% 应继续按项目定义在意见层面汇总。若补充 PR 层面的指标，应单独命名并说明它回答的是另一个问题。",
+  "date": "2026-06-13"
+ },
+ {
+  "paper": "Paired Comparisons on Fixed Pull Request Benchmarks — Velmori, Cadrith；arXiv:2606.98631",
+  "what": "研究在同一批 PR 上比较两个配置时，如何处理结果之间的关联。作者在 520 个 PR 上以 PR 为单位交换配置标签；在预先设定两个配置无差异的模拟中，配对检验的误拒率为 5.1%，独立样本检验则为 9.3%。",
+  "judgment": "若基线与第 9 轮使用同一批 400 个 PR，可用配对检验分析 7.1 个百分点的准确率差异。",
+  "date": "2026-06-18"
+ },
+ {
+  "paper": "Correct Discoveries per Hundred Pull Requests — Solverin, Braskel；arXiv:2607.98764",
+  "what": "研究准确率相近的两个配置是否给读者带来相同数量的真实发现。作者分析 600 个 PR，发现准确率均约为 48% 的两个配置，每百个 PR 分别指出 29 个和 42 个不同的真实问题。",
+  "judgment": "每百个 PR 指出的真实问题数可以补充解释准确率上升、召回率下降的结果，但不能替代以已知缺陷为分母的召回率。",
+  "date": "2026-06-23"
+ },
+ {
+  "paper": "Estimating Selection Optimism Across Evaluation Rounds — Vantrel, Oskavi；arXiv:2608.98825",
+  "what": "研究按同一批 PR 上的结果选择配置会让最终数字偏高多少。作者用 12 套历史评测数据模拟九轮配置选择，发现入选配置在选型数据上的准确率平均比独立测试高 3.4 个百分点。",
+  "judgment": "如果评测集 v1 参与了第 9 轮选型，48.3% 就应注明是选型阶段的结果；独立测试应当另行报告。",
+  "date": "2026-06-28"
+ },
+ {
+  "paper": "Dependency Within Repository-Level Review Data — Delsorin, Kavreth；arXiv:2609.98941",
+  "what": "研究同一仓库内的 PR 是否提供了彼此独立的评测信息。作者分析来自 32 个仓库的 800 个 PR，发现按仓库计算的准确率标准误是把各 PR 当作独立观测时的 1.7 倍。",
+  "judgment": "若 400 个 PR 集中来自少数仓库，报告配置差异时应交代仓库构成，并考虑同仓库结果之间的关联。",
+  "date": "2026-07-03"
+ },
+ {
+  "paper": "Recall Transitions Beyond a Single Aggregate — Haelvik, Portanis；arXiv:2610.98036",
+  "what": "研究总体召回率差值能否说明两套配置在哪些缺陷上表现不同。在 240 个已知缺陷上，两套配置都指出了 132 个，旧配置单独指出 24 个，新配置单独指出 18 个；总体召回率因此仅下降 2.5 个百分点。",
+  "judgment": "对项目的 180 个已知缺陷，可分别报告两套配置各自独有的命中数，说明 63.5% 到 61.0% 的净变化背后发生了什么。",
+  "date": "2026-07-08"
+ },
+ {
+  "paper": "Temporal Separation for Public Pull Request Benchmarks — Tervess, Ilmaren；arXiv:2611.98179",
+  "what": "研究公开 PR 的发布时间是否影响代码评审评测。作者依据已知训练数据截止日期划分 1000 个 PR，并按仓库和缺陷是否存在做分层比较；较早发布组的已知缺陷召回率高 6.8 个百分点。",
+  "judgment": "可记录 PR 公开日期和模型版本；若训练资料的截止日期未知，不应仅凭日期差异断定存在或不存在数据泄漏。",
+  "date": "2026-07-13"
+ },
+ {
+  "paper": "Branch Lineage as a Source of Benchmark Leakage — Brellan, Noveth；arXiv:2612.98247",
+  "what": "研究不同仓库中的 PR 是否可能源自同一上游变更，从而把开发阶段的信息带入测试。作者按代码托管平台记录的派生关系分配数据，在 1400 个 PR 上发现，按独立仓库分配得到的召回率比按仓库谱系分配高 5.6 个百分点。",
+  "judgment": "制作后续评测集时，可把上游仓库及其派生仓库作为一个分配单元，避免将同源项目分到调参与最终测试两侧。",
+  "date": "2026-07-18"
+ },
+ {
+  "paper": "Answer Exposure Through Public Issue References — Estavik, Quendrel；arXiv:2601.98385",
+  "what": "研究公开工单引用是否会让模型利用已发布的缺陷结论，而非仅依据评审材料发现问题。作者将 840 个不同 PR 随机分到保留公开工单编号和去除编号的两组，发现前一组的结论措辞与工单中已公开的缺陷说明一致的比例高 7.0 个百分点。",
+  "judgment": "可清点评测材料中是否包含能够定位公开缺陷说明的标识，并记录评审时是否保留这些标识。",
+  "date": "2026-07-23"
+ },
+ {
+  "paper": "Sealed Outcome Files in Iterative Evaluation — Kerzani, Molveth；arXiv:2602.98463",
+  "what": "研究调参进程能读取逐条缺陷答案时，开发阶段的收益会被高估多少。作者在 18 个模拟项目中比较可读取答案文件与仅接收汇总指标两种权限设置，前者在开发集与独立测试集之间的准确率落差平均多 5.2 个百分点。",
+  "judgment": "学校服务器可以将缺陷答案文件与执行评审的进程做权限隔离，并为最终测试保留不参与调参的一批 PR。",
+  "date": "2026-07-28"
+ },
+ {
+  "paper": "Positive-Class Enrichment and Benchmark Precision — Yelvarn, Soreth；arXiv:2603.98548",
+  "what": "研究含已知缺陷的 PR 在样本中的占比如何影响准确率。作者对 2000 个 PR 的现有结果按抽样比例加权，将该占比从 20% 调整到 45% 后，同一配置的准确率从 36.4% 升至 47.9%。",
+  "judgment": "v1 中含已知缺陷的 PR 占 45%。即使各轮在 v1 上可以直接比较，也不宜把 48.3% 当作日常 PR 流量下的准确率。",
+  "date": "2026-08-02"
+ },
+ {
+  "paper": "Denominator Drift in Iterative Benchmark Reports — Ardelvik, Fenross；arXiv:2604.98692",
+  "what": "研究跨轮报告改变统计分母会怎样影响结果解读。作者分析 36 份实验报告，发现其中 7 份把召回率分母从全部已知缺陷改成了成功处理的 PR 中的已知缺陷，所报告的召回率因此平均高出 2.8 个百分点。",
+  "judgment": "每轮报告应列出评审意见总数、指向真实问题的意见数、已知缺陷总数和被指出的已知缺陷数，并说明执行失败时如何计入统计。",
+  "date": "2026-08-07"
+ },
+ {
+  "paper": "Prefix State Reuse in Repository Review Services — Aldren, Veyt；arXiv:2601.87041",
+  "what": "研究评审服务为何会在每个请求中为相同的固定指令支付预填充开销，方法是让不同请求共享这段指令的键值缓存。在 2,400 个请求上，首词元延迟中位数从 710 毫秒降至 460 毫秒，输出词元数基本不变。",
+  "judgment": "如果各轮共用一段固定指令，可以将首词元延迟和完整报告耗时分开记录。",
+  "date": "2026-08-12"
+ },
+ {
+  "paper": "Queue Discipline for Shared Inference Nodes — Merrow, Kelvik, Dast；arXiv:2601.87316",
+  "what": "研究共享 GPU 上少量长任务拖慢整批任务交付的问题，比较先到先服务与按到达时刻组织的轮转调度。在 8 个并发任务下，轮转调度将第 95 百分位的排队时间从 3.4 秒降至 2.1 秒，模型执行时间的中位数变化不到 2%。",
+  "judgment": "学校服务器的负载可能随轮次变化，报告宜分别记录排队和模型执行耗时。",
+  "date": "2026-08-17"
+ },
+ {
+  "paper": "The Memory Price of Low-Precision Review Models — Sovren, Haleck；arXiv:2602.88105",
+  "what": "比较同一代码评审模型采用 16 位权重和 8 位权重时的显存占用与评审指标。在含 600 个真实 PR 的评测中，8 位权重使峰值显存从 24.8 GB 降至 15.0 GB，准确率下降 0.6 个百分点，召回率下降 0.9 个百分点。",
+  "judgment": "如果学校服务器的显存成为瓶颈，可以以第 9 轮的 48.3% 准确率和 61.0% 召回率为参照，报告节省显存所对应的指标变化。",
+  "date": "2026-08-22"
+ },
+ {
+  "paper": "Accounting for Tokens in Source-Code Inference — Brenwick, Teral, Norran；arXiv:2602.88572",
+  "what": "研究相同代码文本在不同分词规则下为何产生不同的计费量，方法是对同一批 1,800 份输入分别统计字符数和词元数。两套分词规则的输入词元总数相差 17%，字符数完全相同。",
+  "judgment": "比较不同模型的推理成本时，应保留各自的词元统计，不宜单凭字符数换算。",
+  "date": "2026-08-28"
+ },
+ {
+  "paper": "Cold Starts and the First Review of the Day — Dreskel, Fenmar；arXiv:2603.89204",
+  "what": "研究闲置推理服务接收新任务时的额外等待，将计时拆成权重载入、运行环境初始化和模型执行三个阶段。在 80 次服务启动记录中，权重载入和初始化合计的中位耗时为 18.6 秒，占首份报告完成前等待时间的 72%。",
+  "judgment": "每轮报告可以注明服务是否已启动，以免把启动开销误记为该轮配置的推理开销。",
+  "date": "2026-09-02"
+ },
+ {
+  "paper": "Where Streaming Saves Time in Review Workflows — Orrick, Selven, Parlet；arXiv:2603.89437",
+  "what": "比较流式传输与任务结束后一次性交付，分别记录首段可见文字和完整报告的到达时刻。在 320 份报告上，流式传输将首段文字的到达时间中位数从 6.8 秒降至 1.4 秒，而完整报告的到达时间变化不到 3%。",
+  "judgment": "若服务器端助手按轮提交完整报告，应以报告完成时间作为主要延迟指标。",
+  "date": "2026-09-07"
+ },
+ {
+  "paper": "Grammar-Guided JSON for Code Review Notes — Marven, Tilbeck；arXiv:2604.90325",
+  "what": "研究自由文本中的标点和转义错误为何导致评审结果无法导入，方法是在解码时按 JSON 语法限定合法字符序列。在 1,200 份输出中，可解析比例从 92.4% 升至 99.7%，解码耗时中位数增加 4%。",
+  "judgment": "这项方法可用于评审结果的格式交付；可解析率应与准确率、召回率分别报告。",
+  "date": "2026-09-12"
+ },
+ {
+  "paper": "Missing Values in Machine-Readable Review Records — Quenlow, Astrel, Vossan；arXiv:2604.90618",
+  "what": "比较省略可选字段、填入空字符串和显式使用 JSON null 三种记录方式。在涉及 4 种存储格式的迁移实验中，显式使用 null 将缺失值被误读为空文本的比例从 8.6% 降至 0.3%。",
+  "judgment": "若评审意见的位置字段允许缺省，可以统一用 null 表示缺失，避免数据导入后与空文本混淆。",
+  "date": "2026-09-17"
+ },
+ {
+  "paper": "Schema Migration for Longitudinal Review Benchmarks — Pellor, Nivast；arXiv:2605.91062",
+  "what": "研究评测报告更换字段名称和单位后如何继续比较历轮结果，方法是为记录标注文档版本，并为字段转换保留明确的单位规则。在 12 次格式迁移中，因字段含义变化而无法直接合并的记录比例从 6.2% 降至 0.4%。",
+  "judgment": "第 1 至第 9 轮报告可保留各自的格式版本，再将准确率、召回率和耗时整理到统一的汇总表。",
+  "date": "2026-09-22"
+ },
+ {
+  "paper": "Flat Objects and the Latency of Structured Decoding — Hestrel, Brannic, Lornet；arXiv:2605.91483",
+  "what": "研究同一组字段采用平铺或嵌套布局时，字段路径和括号层数会带来多少额外开销。在 900 份包含相同信息的报告中，将 4 层对象改为 2 层后，序列化词元数减少 12%，完整报告耗时中位数减少 7%。",
+  "judgment": "若每轮报告包含较多机械性的嵌套字段，可以先简化数据布局，再比较推理成本。",
+  "date": "2026-09-27"
+ },
+ {
+  "paper": "Framing Partial Reports Across Unstable Sessions — Sarnel, Trevick；arXiv:2606.92074",
+  "what": "研究传输意外中断时如何保留已经送达的完整记录，对比单一 JSON 文档和逐行封装的 JSON 记录。在 500 次模拟传输中断中，逐行封装平均保留了中断前已送达完整记录的 98.1%，单一文档为 64.5%。",
+  "judgment": "如果学校服务器会话偶尔断开，可将中断状态和已写入的记录数写入轮次报告，避免把部分报告当成完整结果。",
+  "date": "2026-10-02"
+ },
+ {
+  "paper": "Review Latency Under Dynamic Request Batching — Keldan, Farrowen, Nesk；arXiv:2606.92539",
+  "what": "研究推理服务等待凑批的时间如何影响吞吐量和单个任务的延迟。在每秒 12 个请求的负载下，将最大凑批等待从 5 毫秒增至 20 毫秒，使吞吐量提高 19%，但使端到端第 95 百分位延迟增加 11%。",
+  "judgment": "如果一轮评测并行处理多个 PR，应记录批处理设置，并同时报告整轮用时和单个 PR 的延迟。",
+  "date": "2026-10-07"
+ },
+ {
+  "paper": "Language Models Across the Software Maintenance Cycle — Caldrin, Mynett, Rovel；arXiv:2607.93026",
+  "what": "综述 2019 至 2025 年间的 146 项软件维护研究，按代码评审、文档更新、测试编写和故障定位整理任务与指标。其中 38 项研究使用真实仓库数据，只有 21 项同时报告任务效果和运行成本。",
+  "judgment": "可以沿用项目现有的准确率和召回率定义，并在同一张结果表里列出推理成本。",
+  "date": "2026-10-12"
+ },
+ {
+  "paper": "What Review Benchmarks Count — Velden, Stornay；arXiv:2607.93411",
+  "what": "梳理 54 项 LLM 代码评审研究的分析单位，区分按意见、按缺陷和按 PR 汇总的指标。其中 17 项明确给出召回率的分母，另有 9 项使用相同的指标名称，但按 PR 汇总命中情况。",
+  "judgment": "本项目宜明确：准确率的分母是评审意见总数，召回率的分母是 180 个已知缺陷，而不是 400 个 PR。",
+  "date": "2026-10-17"
+ },
+ {
+  "paper": "Deployment Evidence for LLM Assistants in Software Engineering — Arvett, Drelan, Coilby；arXiv:2608.94058",
+  "what": "综述 73 项面向软件工程任务的 LLM 部署研究，比较共享服务器、本地工作站和托管服务的资源报告方式。31 项研究给出硬件配置，只有 14 项同时注明并发量与端到端延迟的计时起止点。",
+  "judgment": "每轮报告可固定记录硬件、并发量和计时起止点，使不同轮次的耗时更容易比较。",
+  "date": "2026-10-22"
+ }
+]

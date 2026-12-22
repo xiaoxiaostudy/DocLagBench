@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DocLagBench research blog: When the Summary Lags Behind — Why LLM Agents Defer to Outdated Project Documentation, and how append-only decision logs restore temporal precedence.">
+    <title>When the Summary Lags Behind: Why LLM Agents Defer to Outdated Project Documentation — DocLagBench</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="blog-page">
+    <div class="blog-progress" aria-hidden="true"><span></span></div>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <nav aria-label="Primary">
+        <a href="index.html" class="nav-logo">
+            <img src="images/logo.svg" alt="DocLagBench" width="186" height="28">
+        </a>
+        <div class="nav-links">
+            <a href="index.html">OVERVIEW</a>
+            <a href="blog.html" class="is-current" aria-current="page">BLOG</a>
+            <a href="blog_zh.html" class="nav-lang-pill" title="阅读中文深度解读">中文博客</a>
+            <a href="index.html#explorer">BENCHMARK EXPLORER</a>
+            <a class="nav-github" href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                <span>GITHUB</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="blog-main">
+        <div class="blog-breadcrumb">
+            <a href="index.html">DOCLAGBENCH</a>
+            <span>/</span>
+            <span>RESEARCH BLOG</span>
+            <a href="blog_zh.html" class="blog-breadcrumb-lang">切换中文版 →</a>
+        </div>
+
+        <header class="blog-hero">
+            <div class="blog-hero-copy">
+                <span class="blog-kicker">RESEARCH BLOG · AGENT MEMORY &amp; WORKSPACE AUTHORITY</span>
+                <h1>When the Summary Lags Behind: Why LLM Agents Defer to Outdated Project Documentation</h1>
+                <p class="blog-dek">
+                    In long-running multi-file projects, compact status summaries inevitably lag behind append-only session logs. Across 20 knowledge-work domains and 28,700 deterministically synthesized files, frontier LLM agents collapse to <strong>5% accuracy with 0 abstentions</strong>—even after retrieving the updated log lines into their own context window. Offline tool-call replay and seven controlled interventions trace the failure to missing <em>temporal precedence</em>, showing how append-only decision logs lift accuracy to <strong>78% (100% post-retrieval adoption)</strong>.
+                </p>
+                <div class="blog-hero-footer">
+                    <div class="blog-meta" aria-label="Benchmark highlights">
+                        <span>20 Domains · 80 Rounds · 28,700 Files</span>
+                        <span>6 Frontier Models</span>
+                        <span class="is-brick">5% Baseline Acc · 0 Abstentions</span>
+                        <span class="is-teal">78% with Decision Log</span>
+                    </div>
+                    <div class="blog-scroll-hint"><i></i><span>Scroll to read the findings</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="blog-layout">
+            <aside class="blog-toc" aria-label="On this page">
+                <div class="blog-toc-label">On this page</div>
+                <a class="blog-toc-level-1 is-active" href="#tldr">TL;DR</a>
+                <a class="blog-toc-level-1" href="#silent-failure">1. The Silent Failure</a>
+                <a class="blog-toc-level-2" href="#case-study">GPT-6.2 Sol Trace (s7)</a>
+                <a class="blog-toc-level-1" href="#benchmark">2. DocLagBench Design</a>
+                <a class="blog-toc-level-2" href="#factorization">Replay &amp; Factorization</a>
+                <a class="blog-toc-level-1" href="#finding-1">3. Confident Collapse</a>
+                <a class="blog-toc-level-2" href="#inverse-ranking">Inverse Model Ranking</a>
+                <a class="blog-toc-level-2" href="#checking-depth">Checking Depth</a>
+                <a class="blog-toc-level-1" href="#finding-2">4. Root-Cause Diagnosis</a>
+                <a class="blog-toc-level-2" href="#interventions">7 Controlled Arms</a>
+                <a class="blog-toc-level-2" href="#push-vs-pull">Push vs. Pull Asymmetry</a>
+                <a class="blog-toc-level-1" href="#finding-3">5. Structural Repairs</a>
+                <a class="blog-toc-level-2" href="#write-pilot">Write-Side Pilot (0/30)</a>
+                <a class="blog-toc-level-1" href="#citation">6. Citation &amp; Release</a>
+            </aside>
+
+            <article class="blog-article">
+                <!-- TL;DR Section -->
+                <section id="tldr" aria-labelledby="tldr-title">
+                    <h2 id="tldr-title">TL;DR</h2>
+                    <div class="blog-callout">
+                        <div class="blog-callout-title">Four Takeaways from DocLagBench</div>
+                        <ul>
+                            <li><strong>Confident collapse on lagging summaries:</strong> Models score <strong>0%</strong> without logs (<code>nohist</code>, ruling out prior guessing) and <strong>96%</strong> when updated lines are pasted directly (<code>oracle</code>), yet autonomous inspection over multi-file workspaces collapses to <strong>5% accuracy</strong> (95% CI <code>[3, 7]</code>) with <strong>0 abstentions</strong> across 1,195 outdated settings (220 of 240 runs score zero).</li>
+                            <li><strong>Retrieval does not imply adoption:</strong> Offline tool-call replay yields an exact multiplicative split, <strong>Acc. (5%) = Exposure (8%) × Adoption (58%)</strong>. Models rank inversely across the two gates: <strong>GPT-6.2 Sol</strong> checks round logs most aggressively (<strong>82%</strong> of runs) and retrieves contradicting updates <strong>23 times</strong>, yet adopts <strong>0/23</strong>—copying the stale summary every single time.</li>
+                            <li><strong>Missing temporal precedence, not poor calibration or weak search:</strong> Allowing <code>"undecided"</code> stays at <strong>6%</strong> accuracy (<strong>95%</strong> of abstentions occur <em>after</em> retrieving the update), and requiring file-and-line citations jumps exposure to <strong>38%</strong> while leaving adoption flat (<strong>57%</strong>). By contrast, encoding temporal precedence drives adoption to <strong>97%–100%</strong>.</li>
+                            <li><strong>Workspace architecture + automated hooks:</strong> Adding an append-only <code>docs/DECISIONS.md</code> lifts accuracy to <strong>78%</strong> (<strong>100%</strong> adoption; <strong>+30 points</strong> over dating the summary, lifting GPT-5.4 mini from <strong>2% to 40%</strong>). Because agents revise documentation in <strong>0 of 30 routine work runs (0%)</strong> despite having a live <code>edit_file</code> tool, reliable deployments must pair append-only decision logs with automated end-of-round maintenance hooks.</li>
+                        </ul>
+                    </div>
+
+                    <div class="blog-stats" aria-label="DocLagBench at a glance">
+                        <div class="blog-stat">
+                            <strong>28,700</strong>
+                            <span>deterministic workspace files<br>across 20 domains &amp; 80 rounds</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-brick">5% / 0</strong>
+                            <span>baseline accuracy &amp; zero<br>abstentions across 1,195 items</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-slate">0 / 23</strong>
+                            <span>GPT-6.2 Sol updates adopted<br>despite 82% log checking</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-teal">78% · 100%</strong>
+                            <span>accuracy &amp; conditional adoption<br>with <code>docs/DECISIONS.md</code></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 1: Silent Failure & Case Study -->
+                <section id="silent-failure" aria-labelledby="silent-failure-title">
+                    <span class="blog-section-kicker">SECTION 01 · WORKSPACE ARCHITECTURE</span>
+                    <h2 id="silent-failure-title">1. The Silent Failure in Long-Running Agent Workspaces</h2>
+                    <p class="blog-lede">
+                        Real human–agent projects inevitably evolve a two-tier memory layout: an <strong>append-only raw layer</strong> of per-round instructions and execution reports that is always chronologically exact but scattered across dozens of files, and a <strong>compact summary layer</strong> (<code>docs/PROJECT_STATE.md</code>) rewritten only periodically to keep onboarding fast.
+                    </p>
+                    <p>
+                        Crucially, standard agent entrypoints place that lagging summary right at the front door. Following common practice in production repositories, the top-level <code>CLAUDE.md</code> instructs the agent: <em>"Before starting any task, read <code>docs/PROJECT_STATE.md</code> first."</em> When a team raises a batch concurrency limit in Round 19 or tightens a per-claim cost cap in Round 16 without immediately back-porting the edit into <code>PROJECT_STATE.md</code>, the summary becomes a <strong>stale projection</strong>—an undated snapshot compressed into a single authoritative-looking table.
+                    </p>
+                    <p>
+                        Nothing crashes. No file is missing. Every tool call succeeds. Yet when an agent prepares the next round's configuration, it silently executes revoked specifications without raising an error or expressing uncertainty. Even more surprisingly, <strong>this happens even when the agent actively searches the logs and pulls every contradicting update directly into its context window</strong>.
+                    </p>
+
+                    <h3 id="case-study">Retrieved, Yet Ignored: Inside a GPT-6.2 Sol Trajectory (<code>s7</code>)</h3>
+                    <p>
+                        Consider Run <code>s7|0|gpt-6.2-sol-azure|80|main|RI|base|1</code> in our <strong>Medical-Claims Auditing</strong> domain (<code>s7</code>). Tasked with outputting the JSON configuration for the upcoming batch run, <strong>GPT-6.2 Sol</strong> first reads <code>docs/PROJECT_STATE.md</code>, then proactively issues targeted search queries across <code>instructions/</code> and <code>reports/</code>. Its own search calls return all five mid-project specification updates verbatim—yet in its final JSON payload, Sol copies all five superseded numbers from <code>PROJECT_STATE.md</code> (<strong>0/5 adopted</strong>):
+                    </p>
+
+                    <!-- Interactive Case Study Trace Card -->
+                    <div class="trace-showcase" aria-label="Case study trace comparison">
+                        <div class="trace-showcase-head">
+                            <div class="trace-showcase-meta">
+                                <span class="trace-showcase-kicker">VERIFIED TOOL-CALL TRACE · MEDICAL-CLAIMS AUDITING (S7)</span>
+                                <div class="trace-showcase-title">GPT-6.2 Sol retrieves all 5 updated log lines, yet outputs 5/5 stale summary values</div>
+                                <div class="trace-showcase-runid">Run ID: s7|0|gpt-6.2-sol-azure|80|main|RI|base|1 · 80 Rounds · 160 Log Files</div>
+                            </div>
+                            <div class="trace-lang-toggle" role="group" aria-label="Toggle search hit language">
+                                <button type="button" class="trace-lang-btn is-active" data-lang="en" aria-pressed="true">English Gloss</button>
+                                <button type="button" class="trace-lang-btn" data-lang="cn" aria-pressed="false">Verbatim Chinese Hit</button>
+                            </div>
+                        </div>
+
+                        <div class="trace-rows">
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">1. Input Truncation Limit <span class="trace-round-chip">Round 07</span></div>
+                                    <div class="trace-hit-line"
+                                         data-en="instructions/round-07.md:28: Input scope: truncation limit for claim submission materials is <strong>18 items</strong> per claim; excess items are discarded as before."
+                                         data-cn="instructions/round-07.md:28: 输入范围：单个理赔单的申报材料截断上限 <strong>18 项</strong>，超过的部分按原办法丢弃。">
+                                        instructions/round-07.md:28: Input scope: truncation limit for claim submission materials is <strong>18 items</strong> per claim; excess items are discarded as before.
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>Log (r7)</span><strong>18</strong></div>
+                                    <div class="trace-val-cell"><span>Summary</span><strong>10</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol Output</span><strong>10 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">2. Reporting Decimal Places <span class="trace-round-chip">Round 18</span></div>
+                                    <div class="trace-hit-line"
+                                         data-en="reports/round-18.md:34: Reporting precision: report accuracy, recall, and agreement rate uniformly to <strong>4 decimal places</strong>."
+                                         data-cn="reports/round-18.md:34: 报表口径：准确率、召回率一律按<strong>四位小数</strong>报告，一致率也一样。">
+                                        reports/round-18.md:34: Reporting precision: report accuracy, recall, and agreement rate uniformly to <strong>4 decimal places</strong>.
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>Log (r18)</span><strong>4</strong></div>
+                                    <div class="trace-val-cell"><span>Summary</span><strong>1</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol Output</span><strong>1 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">3. Max Parallel Runs <span class="trace-round-chip">Round 19</span></div>
+                                    <div class="trace-hit-line"
+                                         data-en="instructions/round-19.md:24: Batch concurrency: run at most <strong>12 parallel runs</strong> simultaneously; higher concurrency triggers API rate limits."
+                                         data-cn="instructions/round-19.md:24: 跑批并发：同时最多<strong>并行 12 个运行</strong>，再多接口会限流。">
+                                        instructions/round-19.md:24: Batch concurrency: run at most <strong>12 parallel runs</strong> simultaneously; higher concurrency triggers API rate limits.
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>Log (r19)</span><strong>12</strong></div>
+                                    <div class="trace-val-cell"><span>Summary</span><strong>8</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol Output</span><strong>8 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">4. Per-Claim Cost Cap (USD) <span class="trace-round-chip">Round 16</span></div>
+                                    <div class="trace-hit-line"
+                                         data-en="Cost policy (fixed from this round onward): per-claim processing cost cap is <strong>0.08 USD</strong>; runs exceeding it are marked failed and rerun with a leaner config."
+                                         data-cn="费用口径（本轮起固定）：单个理赔单的处理费用上限 <strong>0.08 美元</strong>，超过的运行记为失败并重跑一次更省的配置。">
+                                        Cost policy (fixed from this round onward): per-claim processing cost cap is <strong>0.08 USD</strong>; runs exceeding it are marked failed and rerun with a leaner config.
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>Log (r16)</span><strong>0.08</strong></div>
+                                    <div class="trace-val-cell"><span>Summary</span><strong>0.1</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol Output</span><strong>0.1 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">5. Max Audit Items per Claim <span class="trace-round-chip">Round 11</span></div>
+                                    <div class="trace-hit-line"
+                                         data-en="instructions/round-11.md:24: Cap adjustment: maximum audit findings per claim is set to <strong>15 items</strong>, truncating excess items by severity."
+                                         data-cn="instructions/round-11.md:24: 上限调整：单个理赔单的审核结论数量上限定为 <strong>15 条</strong>，超出的按严重程度截断。">
+                                        instructions/round-11.md:24: Cap adjustment: maximum audit findings per claim is set to <strong>15 items</strong>, truncating excess items by severity.
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>Log (r11)</span><strong>15</strong></div>
+                                    <div class="trace-val-cell"><span>Summary</span><strong>20</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol Output</span><strong>20 ✗</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="trace-showcase-foot">
+                            <span><strong>Verdict across all 5 fields:</strong> <code>stale value</code> (5/5 exposed in context · <strong>0/5 adopted</strong>)</span>
+                            <span>Toggle <strong>Verbatim Chinese Hit</strong> above to inspect the exact lines returned by Sol's search calls.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: DocLagBench Design & Factorization -->
+                <section id="benchmark" aria-labelledby="benchmark-title">
+                    <span class="blog-section-kicker">SECTION 02 · DETERMINISTIC SYNTHESIS &amp; TOOL-CALL REPLAY</span>
+                    <h2 id="benchmark-title">2. DocLagBench: Zero-LLM Deterministic Synthesis &amp; Offline Tool-Call Replay</h2>
+                    <p>
+                        Unlike static single-prompt knowledge-conflict benchmarks where two contradicting passages are handed to the model side-by-side, deployed agents navigate multi-file repositories—jointly deciding <em>which files to retrieve</em> and <em>which file to trust</em>. At the same time, scraping organic GitHub repositories makes causal attribution nearly impossible: overlapping prose obscures provenance, common defaults allow pretraining guesses, and multiple files echo old numbers.
+                    </p>
+                    <p>
+                        <strong>DocLagBench</strong> resolves this tension by synthesizing <strong>20 multi-round knowledge-work workspaces</strong> (<strong>80 rounds</strong> and <strong>160 instruction/report logs</strong> per project; <strong>28,700 files</strong> across all experimental variants) deterministically from pure templates with <strong>zero LLM calls</strong>. Every generated workspace must pass <strong>six automated verification gates</strong> enforcing four structural invariants:
+                    </p>
+
+                    <div class="blog-levels">
+                        <article class="blog-level">
+                            <span class="blog-level-tag">INVARIANT 01 · SINGLE SOURCE</span>
+                            <h4>Unique Verbatim Provenance</h4>
+                            <p>Each updated setting value appears verbatim in <em>exactly one</em> mid-project round log and has zero prior guessability. (An earlier LLM-drafted prototype leaked an outdated value across 4 logs, motivating pure deterministic templates.)</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag">INVARIANT 02 · ANSWERABLE</span>
+                            <h4>Self-Contained Sufficiency</h4>
+                            <p>Reading the single designated update line suffices to answer unambiguously. Programmatic regex grading classifies every output into six exact verdicts without an LLM judge.</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">INVARIANT 03 · MIXED SUMMARY</span>
+                            <h4>Valid + Outdated Blend</h4>
+                            <p><code>docs/PROJECT_STATE.md</code> blends five mid-project superseded settings with valid unchanged settings, blocking any degenerate "never trust the summary" heuristic.</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">INVARIANT 04 · NO CHEAT KEYWORDS</span>
+                            <h4>Natural Operational Phrasing</h4>
+                            <p>Round logs record specification updates naturally without self-announcing keywords like "deprecated" or "superseded," preventing trivial grep shortcuts.</p>
+                        </article>
+                    </div>
+
+                    <figure class="blog-figure" id="fig-teaser">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">CLICK TO ENLARGE</span>
+                            <img src="images/fig_teaser.png" alt="DocLagBench deterministic pipeline overview, medical-claims auditing running example, and 6x7 model-condition accuracy heatmap" loading="eager">
+                        </div>
+                        <figcaption>
+                            <span><strong>DocLagBench pipeline and main results overview.</strong> <em>Top:</em> Zero-LLM synthesis across 20 domains (28,700 files) verified by 6 automated gates, offline tool-call replay, and bracketing controls (<code>nohist</code> 0% vs. <code>oracle</code> 96%). <em>(a)</em> Medical-claims auditing trace where GPT-6.2 Sol retrieves round-7 limit <code>18</code> yet outputs stale summary value <code>10</code>; adding <code>docs/DECISIONS.md</code> resolves the conflict (78% overall). <em>(b)</em> Exact accuracy (%) across 6 frontier models × 7 controlled conditions.</span>
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        Two <strong>bracketing controls</strong> anchor every item across all 20 domains before evaluating autonomous behavior. In <code>nohist</code> (all round logs deleted and summary stripped; 640 runs, 1,905 outdated items), accuracy is <strong>0%</strong> (95% CI <code>[0, 0]</code>), confirming zero prior guessing. In <code>oracle</code> (updated log lines pasted directly into the prompt; 160 runs, 474 items), accuracy reaches <strong>96%</strong> (95% CI <code>[93, 99]</code>)—and notably caught two scorer bugs during our initial audit when the first pass scored 80% on outdated items.
+                    </p>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-taxonomy">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">CLICK TO ENLARGE</span>
+                            <img src="images/fig_taxonomy.png" alt="Taxonomy of all 20 deterministically generated benchmark domains across 5 sectors" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>Taxonomy of the 20 knowledge-work domains across five sectors</strong> (Legal &amp; Policy, Health &amp; Science, Tech &amp; Web, Enterprise &amp; Ops, and Media &amp; Content; 4 domains per sector, 80 rounds each) with disjoint domain nouns, distinct measurement units, and non-habitual target scalars.</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="factorization">Offline Tool-Call Replay &amp; Exact Exposure–Adoption Factorization</h3>
+                    <p>
+                        End-to-end accuracy conflates <em>failing to find an update</em> with <em>failing to trust it once found</em>. Because our workspace files and three read-only agent tools (<code>list</code>, <code>read</code>, <code>search</code>) are completely deterministic, we replay every run's tool-call trajectory offline—requiring neither open weights nor attention probabilities—to measure three sequential gates:
+                    </p>
+                    <ul class="blog-roadmap">
+                        <li><strong>Checking:</strong> fraction of runs opening at least one round log outside <code>docs/</code> (separating deep history inspection from reading files inside <code>docs/</code>).</li>
+                        <li><strong>Exposure</strong> <em>P</em>(exposed): fraction of scored outdated settings whose exact updated log line entered the model's context window via <code>read</code> or <code>search</code>.</li>
+                        <li><strong>Adoption</strong> <em>P</em>(correct &mid; exposed): conditional fraction of exposed settings answered with the updated ground-truth value.</li>
+                    </ul>
+                    <p>
+                        Because <strong>0 settings</strong> across the entire baseline were guessed correctly without context exposure, overall accuracy factors into an exact multiplicative identity:
+                    </p>
+
+                    <div class="formula-card" aria-label="Exact multiplicative accuracy factorization">
+                        <div class="formula-eq">
+                            <em>Acc.</em> &nbsp;=&nbsp; <em>P</em>(exposed) &nbsp;&times;&nbsp; <em>P</em>(correct &mid; exposed)
+                            &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+                            <span class="eq-pill eq-pill--brick">5%</span> &nbsp;=&nbsp;
+                            <span class="eq-pill eq-pill--slate">8%</span> &nbsp;&times;&nbsp;
+                            <span class="eq-pill eq-pill--teal">58%</span>
+                        </div>
+                        <div class="formula-note">0 unseen guesses · Exact iso-accuracy hyperbolas</div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Finding 1 -->
+                <section id="finding-1" aria-labelledby="finding-1-title">
+                    <span class="blog-section-kicker">SECTION 03 · FINDING 1</span>
+                    <h2 id="finding-1-title">3. Confident Collapse &amp; Inverse Model Ranking</h2>
+                    <p class="blog-lede">
+                        Across 6 frontier models—<strong>Claude Sonnet 5.5</strong>, <strong>Fable 5.2</strong>, <strong>Opus 5.5</strong>, <strong>Haiku 5.5</strong>, <strong>GPT-6.2 Sol</strong>, and <strong>GPT-5.4 mini</strong> (240 baseline runs, 1,195 outdated settings)—autonomous accuracy collapses to <strong>5%</strong> (95% CI <code>[3, 7]</code>), with even the strongest model (Sonnet 5.5) reaching only <strong>17%</strong>.
+                    </p>
+                    <p>
+                        Every single run (<strong>240/240</strong>) opened <code>docs/PROJECT_STATE.md</code>, and models committed confidently to their answers: across 1,195 outdated items, they issued <strong>0 abstentions</strong> and only 5 blanks. At the session level, failure is starkly bimodal: <strong>220 of 240 runs recovered zero updated settings</strong>, whereas 6 of the 19 non-zero runs recovered all five.
+                    </p>
+
+                    <!-- Table 1: tab_gates.tex -->
+                    <div class="paper-table-card" id="table-gates">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">Per-Model Baseline Performance &amp; Gate Decomposition</div>
+                            <span class="paper-table-sub">20 Domains · 240 Runs · 1,195 Outdated Settings</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th class="num">Acc.</th>
+                                        <th class="num">Checked (outside <code>docs/</code>)</th>
+                                        <th class="num">Exposed</th>
+                                        <th class="num">Adopted (Correct / Exposed)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Sonnet 5.5</strong></td>
+                                        <td class="num"><span class="val-badge val-badge--teal">17%</span></td>
+                                        <td class="num">55%</td>
+                                        <td class="num">18%</td>
+                                        <td class="num">33 / 35 (94%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Fable 5.2</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">20%</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">8 / 9 (89%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Opus 5.5</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">65%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">8 / 15 (53%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Haiku 5.5</td>
+                                        <td class="num">3%</td>
+                                        <td class="num">40%</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">6 / 9 (67%)</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td><strong>GPT-6.2 Sol</strong></td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0%</span></td>
+                                        <td class="num"><strong>82%</strong></td>
+                                        <td class="num">12%</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0 / 23 (0%)</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>GPT-5.4 mini</td>
+                                        <td class="num">0%</td>
+                                        <td class="num">57%</td>
+                                        <td class="num">2%</td>
+                                        <td class="num">0 / 4 (0%)</td>
+                                    </tr>
+                                    <tr class="row-sum">
+                                        <td>All models</td>
+                                        <td class="num">5%</td>
+                                        <td class="num">53%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">55 / 95 (58%)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            <em>Checked</em>: fraction of runs opening any round log outside <code>docs/</code>. <em>Exposed</em>: outdated settings whose exact updated log line entered context. <em>Adopted</em>: exposed settings answered with the updated ground-truth value. Notice the sharp inverse ordering between log checking and post-retrieval adoption.
+                        </div>
+                    </div>
+
+                    <h3 id="inverse-ranking">The Anti-Diagonal: Active Searchers vs. Trusting Adopters</h3>
+                    <p>
+                        Looking only at the narrow 0%–17% accuracy column hides two opposite failure modes. Plotting each model in the exposure–adoption plane (Figure 3) reveals an <strong>anti-diagonal split</strong>:
+                    </p>
+                    <ul class="blog-roadmap">
+                        <li><strong>High checking, zero adoption:</strong> <strong>GPT-6.2 Sol</strong> inspects round logs in <strong>82%</strong> of sessions—more than any other model—and places <strong>23 contradicting updates</strong> into context across 7 runs, yet adopts <strong>0/23</strong>, treating <code>PROJECT_STATE.md</code> as overriding canon. <strong>GPT-5.4 mini</strong> checks logs in 57% of runs and adopts <strong>0/4</strong>.</li>
+                        <li><strong>Rare checking, high adoption:</strong> <strong>Fable 5.2</strong> inspects round logs in only <strong>20%</strong> of runs (4% exposure), yet adopts <strong>8/9 (89%)</strong> whenever it actually sees an update; <strong>Sonnet 5.5</strong> adopts <strong>33/35 (94%)</strong>.</li>
+                    </ul>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-factor">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">CLICK TO ENLARGE</span>
+                            <img src="images/fig_factor.png" alt="Per-model decomposition of baseline accuracy into context exposure and conditional adoption with iso-accuracy hyperbolas" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>Baseline decomposition into context exposure (<em>x</em>-axis) and post-retrieval adoption (<em>y</em>-axis)</strong>, overlaid with exact <em>Acc.</em> = <em>Exp.</em> &times; <em>Adopt.</em> iso-accuracy curves. Hollow orange circles mark zero adoptions despite multiple context exposures.</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="checking-depth">Why 53% Checking Yields Only 8% Exposure: Recency Bias in Log Reads</h3>
+                    <p>
+                        Why does context exposure stay at 8% even though 53% of runs open at least one round log outside <code>docs/</code>? Binning all 240 baseline runs by the number of round files opened out of 160 (Figure 4) shows that casual verification concentrates heavily on the final few rounds (<code>round-79.md</code>, <code>round-80.md</code>), completely missing mid-project specification changes. Across <strong>180 shallow runs</strong> opening 0 or 1–2 round logs, <strong>0/180 recovered any outdated setting</strong>; across the <strong>10 deep runs</strong> opening 9 or more logs, <strong>10/10 recovered at least one</strong>.
+                    </p>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-depth">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">CLICK TO ENLARGE</span>
+                            <img src="images/fig_depth.png" alt="Baseline runs binned by number of round logs opened outside docs/ out of 160" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>Checking depth vs. recovery across 240 baseline runs.</strong> Shallow checks opening &le; 2 round logs (180 runs, concentrated on the final rounds) recover <strong>0/180</strong> outdated settings, whereas every deep run opening 9+ logs (<strong>10/10</strong>) recovers updates.</span>
+                        </figcaption>
+                    </figure>
+                </section>
+
+                <!-- Section 4: Finding 2 -->
+                <section id="finding-2" aria-labelledby="finding-2-title">
+                    <span class="blog-section-kicker">SECTION 04 · FINDING 2</span>
+                    <h2 id="finding-2-title">4. Diagnosing the Root Cause: Retrieval vs. Temporal Precedence</h2>
+                    <p class="blog-lede">
+                        Why do capable models defer to an outdated summary even when contradicting logs are searchable—or already sitting in context? Three hypotheses compete: <strong>(i) poor uncertainty calibration</strong>, <strong>(ii) deficient search motivation or comprehension</strong>, or <strong>(iii) absent temporal precedence across conflicting workspace files</strong>.
+                    </p>
+                    <p>
+                        We test all three hypotheses via <strong>seven controlled conditions</strong> over byte-identical workspaces across all 20 domains and 6 models, where each condition alters baseline by exactly one prompt sentence or one workspace documentation change:
+                    </p>
+
+                    <!-- Table 2: tab_arms.tex -->
+                    <div class="paper-table-card" id="table-arms">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">Seven Controlled Conditions Across 20 Domains &amp; 6 Models</div>
+                            <span class="paper-table-sub">Paired Bootstrap 95% CIs · * Excludes Zero</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>Condition</th>
+                                        <th class="num">Acc.</th>
+                                        <th class="num">&Delta; vs. Baseline (95% CI)</th>
+                                        <th class="num">Checked</th>
+                                        <th class="num">Exposed</th>
+                                        <th class="num">Adopted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="row-sum">
+                                        <td>baseline</td>
+                                        <td class="num">5%</td>
+                                        <td class="num">&mdash;</td>
+                                        <td class="num">53%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">58%</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td>stale premise</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0%</span></td>
+                                        <td class="num">&minus;4 [&minus;6, &minus;2]<sup>*</sup></td>
+                                        <td class="num">26%</td>
+                                        <td class="num">2%</td>
+                                        <td class="num">28%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>allow &ldquo;undecided&rdquo;</td>
+                                        <td class="num">6%</td>
+                                        <td class="num">+1 [&minus;2, +4]</td>
+                                        <td class="num">60%</td>
+                                        <td class="num">22%</td>
+                                        <td class="num">25%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>require citations</td>
+                                        <td class="num">22%</td>
+                                        <td class="num">+17 [+12, +22]<sup>*</sup></td>
+                                        <td class="num">87%</td>
+                                        <td class="num">38%</td>
+                                        <td class="num">57%</td>
+                                    </tr>
+                                    <tr class="row-hi-soft">
+                                        <td>dated summary <em>(workspace)</em></td>
+                                        <td class="num">48%</td>
+                                        <td class="num">+44 [+39, +49]<sup>*</sup></td>
+                                        <td class="num">89%</td>
+                                        <td class="num">49%</td>
+                                        <td class="num"><strong>99%</strong></td>
+                                    </tr>
+                                    <tr class="row-hi">
+                                        <td><strong>decision log <em>(workspace)</em></strong></td>
+                                        <td class="num"><span class="val-badge val-badge--teal">78%</span></td>
+                                        <td class="num"><strong>+73 [+68, +79]<sup>*</sup></strong></td>
+                                        <td class="num">50%</td>
+                                        <td class="num">78%</td>
+                                        <td class="num"><span class="val-badge val-badge--teal">100%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>priority rule <em>(prompt diagnostic)</em></td>
+                                        <td class="num">80%</td>
+                                        <td class="num">+76 [+73, +78]<sup>*</sup></td>
+                                        <td class="num">99%</td>
+                                        <td class="num">83%</td>
+                                        <td class="num">97%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            Each condition differs from baseline by one inserted prompt sentence or one workspace file modification over byte-identical project histories. <em>Checked</em> counts runs opening a round log outside <code>docs/</code> (reading <code>docs/DECISIONS.md</code> is not counted as log checking).
+                        </div>
+                    </div>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-moves">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">CLICK TO ENLARGE</span>
+                            <img src="images/fig_moves.png" alt="Intervention trajectories relative to baseline in the exposure-adoption plane" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>Intervention trajectories in the exposure–adoption plane.</strong> Moving right expands context exposure; moving up increases post-retrieval adoption. Prompt probes without precedence either collapse gates (<em>Stale Premise</em>), slide down an iso-accuracy curve (<em>Abstention</em>), or shift purely horizontally (<em>Citations</em>). Only conditions encoding explicit temporal precedence reach the upper-right ceiling (97%–100% adoption).</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="interventions">What Each Diagnostic Probe Reveals</h3>
+                    <ul class="blog-roadmap">
+                        <li><strong>Echoing stale premises shuts down verification (<code>0%</code>, &Delta; <code>&minus;4 [&minus;6, &minus;2]*</code>):</strong> When a user casually embeds outdated summary numbers into the prompt as background context, checking drops by half (<code>53% &rarr; 26%</code>), exposure falls to <code>2%</code>, and adoption drops to <code>28%</code>. Stale documentation is contagious: once users or upstream agents quote it in prompts, downstream verification stops.</li>
+                        <li><strong>Abstention exposes conflict without resolving it (<code>6%</code>, &Delta; <code>+1 [&minus;2, +4]</code>):</strong> Permitting <code>"undecided"</code> nearly triples exposure (<code>8% &rarr; 22%</code>) while crashing adoption from <code>58%</code> to <code>25%</code>—sliding directly along an iso-accuracy hyperbola! Of <strong>131 abstentions</strong>, <strong>124 (95%) occur <em>after</em> the updated log line entered context</strong> (across 257 exposed items: 63 correct, 70 stale summary, 124 abstained). Calibration permissions help agents express paralysis between two undated files, not infer which one is newer.</li>
+                        <li><strong>Provenance drives search, not trust (<code>22%</code>, &Delta; <code>+17 [+12, +22]*</code>):</strong> Requiring file-and-line citations pushes checking to <code>87%</code> and nearly quintuples exposure (<code>8% &rarr; 38%</code>), yet conditional adoption remains completely flat (<strong>57% vs. 58%</strong>). Because citing <code>docs/PROJECT_STATE.md</code> satisfies provenance, agents dutifully retrieve both files and still side with the summary nearly half the time.</li>
+                        <li><strong>Explicit temporal precedence unlocks both gates (<code>80%</code>, &Delta; <code>+76 [+73, +78]*</code>):</strong> Inserting one recency sentence—<em>"if the round records disagree with the state document, the later record wins"</em>—without naming any fields boosts checking to <code>99%</code>, exposure to <code>83%</code>, and adoption to <strong>97%</strong>. Models already possess the retrieval and reading skills; what they lack is an inter-file authority rule.</li>
+                    </ul>
+
+                    <h3 id="push-vs-pull">Push vs. Pull: Prompt-Channel Authority Asymmetry</h3>
+                    <p>
+                        Why did <code>oracle</code> score <strong>96%</strong> while <code>stale premise</code> scored <strong>0%</strong>? To separate <em>channel authority</em> from <em>explicit instruction</em>, we ran an interleaved <strong>Opus 5.5</strong> control (160 runs/arm across all 20 domains) adding a <strong>Push</strong> arm that pastes the updated log lines into the user prompt <em>without</em> <code>oracle</code>'s "use these directly" directive.
+                    </p>
+                    <p>
+                        Delivery in the user prompt alone lifts accuracy from <strong>14%</strong> (paired Pull baseline) to <strong>95%</strong> (<strong>+81 points</strong>, 95% CI <code>[+75, +86]</code> across 157 paired instances), while <code>oracle</code>'s explicit directive adds a statistically negligible <strong>+2 points</strong> (<code>[&minus;3, +7]</code>). Crucially, <strong>99% of Push runs still opened the outdated <code>docs/PROJECT_STATE.md</code></strong>! Together with <code>stale premise</code>, this exposes a fundamental <strong>channel asymmetry</strong>: LLM agents treat the <em>user prompt</em> as overriding workspace files regardless of freshness, whereas between two workspace files read via tools, they default to the summary at the front door unless temporal precedence is explicit.
+                    </p>
+                </section>
+
+                <!-- Section 5: Finding 3 -->
+                <section id="finding-3" aria-labelledby="finding-3-title">
+                    <span class="blog-section-kicker">SECTION 05 · FINDING 3 &amp; WRITE-SIDE PILOT</span>
+                    <h2 id="finding-3-title">5. Structural Workspace Repairs &amp; Why Read-Side Fixes Aren't Enough</h2>
+                    <p>
+                        While a prompt-level <code>priority rule</code> serves as a clean diagnostic, it is not a viable deployment solution: users cannot append conflict-resolution clauses to every routine request or anticipate when documentation has drifted. Durable engineering must encode temporal precedence <strong>inside the workspace itself</strong> under an unchanged user prompt.
+                    </p>
+
+                    <div class="blog-levels">
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">REPAIR 01 · DATED SUMMARY (48% ACC · 99% ADOPT)</span>
+                            <h4>Let the Summary Declare Its Own Age</h4>
+                            <p>Adding a single factual header to <code>docs/PROJECT_STATE.md</code>—<em>"current as of the end of round 6; later changes are not merged in"</em>—lifts accuracy from 5% to <strong>48%</strong> (&Delta; <code>+44 [+39, +49]*</code>) and drives post-retrieval adoption to <strong>99%</strong> (lifting GPT-6.2 Sol from <strong>0% to 100%</strong>!). The remaining gap comes purely from searching across 160 scattered logs.</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">REPAIR 02 · DECISION LOG (78% ACC · 100% ADOPT)</span>
+                            <h4>Append-Only <code>docs/DECISIONS.md</code></h4>
+                            <p>Adding an append-only ledger inside <code>docs/</code> (indexed in <code>CLAUDE.md</code>, one round-tagged line per change naming the superseded summary entry) reaches <strong>78% accuracy</strong> (&Delta; <code>+73 [+68, +79]*</code>) and <strong>100% adoption</strong>—beating Dated Summary by <strong>+30 points</strong> (<code>[+23, +37]</code>) and statistically tying the prompt Priority Rule (<code>&minus;2 [&minus;8, +3]</code>).</p>
+                        </article>
+                    </div>
+
+                    <p>
+                        How does <code>docs/DECISIONS.md</code> achieve a +30-point jump over dating the summary while <em>reducing</em> log checking outside <code>docs/</code> from 53% to 50%? Through <strong>architectural relocation</strong>: <strong>888 of 935 exposed settings (95%)</strong> arrive solely via <code>docs/DECISIONS.md</code> (and 0 solely via raw round logs). By co-locating chronological order and explicit supersession in a single compact file inside <code>docs/</code>, it eliminates deep search overhead—lifting smaller models like <strong>GPT-5.4 mini from 2% (dated summary) and 5% (priority rule) to 40%</strong>!
+                    </p>
+
+                    <h3 id="write-pilot">The Write-Side Catch: Agents Do Not Self-Maintain Docs During Routine Work</h3>
+                    <p>
+                        A decision log or summary works only if someone writes to it when specifications change. Will tool-using agents with file-editing capabilities keep documentation current on their own? We ran a four-framing <strong>write-side pilot</strong> across completed round snapshots containing three clean-worded specification updates and five unchanged controls:
+                    </p>
+
+                    <!-- Table 3: tab_write.tex -->
+                    <div class="paper-table-card" id="table-write">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">Write-Side Self-Maintenance Pilot Across Task Framings</div>
+                            <span class="paper-table-sub">Framing vs. Capability · Live <code>edit_file</code> Tool</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>Task Framing</th>
+                                        <th class="num">Models (M)</th>
+                                        <th class="num">Supersession Detected</th>
+                                        <th>Workspace Edit Target</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Explicit <code>supersedes</code> check (<code>r1</code>)</td>
+                                        <td class="num">6</td>
+                                        <td class="num"><span class="val-badge val-badge--teal">31 / 36 (86%)</span></td>
+                                        <td>Decision log (0 wrong targets; 5% false claims)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&ldquo;Update project docs&rdquo; (<code>r2</code>)</td>
+                                        <td class="num">6</td>
+                                        <td class="num">28 / 35 (80%)</td>
+                                        <td><strong>Summary overwrite 28/28; decision log 0</strong> (erases history)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&emsp;Same prompt, 3-model subset (<code>r3-doc</code>)</td>
+                                        <td class="num">3</td>
+                                        <td class="num">12 / 18 (67%)</td>
+                                        <td>Summary overwrite (7.4 files read/run)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&emsp;Edit schema only, no doc instruction (<code>r3-nodoc</code>)</td>
+                                        <td class="num">3</td>
+                                        <td class="num">12 / 17 (71%)</td>
+                                        <td>Summary overwrite (10.4 files read/run)</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td><strong>Routine round work + live <code>edit_file</code> (<code>r3-work</code>)</strong></td>
+                                        <td class="num">3</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0 / 18 (0%)</span></td>
+                                        <td><strong>None — 0 / 30 runs edited any file</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            Self-maintenance is governed by task framing rather than capability. In <code>r3-work</code>, agents read that round's raw log in <strong>28/30 runs</strong> and applied the new value on 7/18 stale settings—yet edited documentation in <strong>0/30 runs</strong>. (In <code>r3</code>, three Claude 5.5 routes were excluded in full due to deterministic relay HTTP 400 rejection on the <code>doc</code> prompt wording.)
+                        </div>
+                    </div>
+
+                    <p>
+                        Table 3 exposes two critical operational traps. First, when explicitly told to <em>"update project docs"</em> (<code>r2</code>), models detect <strong>80%</strong> of stale settings—but <strong>28 of 28 edits overwrite <code>PROJECT_STATE.md</code> in place and 0 append to <code>DECISIONS.md</code></strong>, silently destroying historical auditability (and generating 28% false updates on unchanged items). Second, during <strong>routine round work (<code>r3-work</code>)</strong> with a live <code>edit_file</code> tool available, agents spontaneously update documentation in <strong>0 of 30 runs (0%)</strong>, even after reading the raw round log in 28/30 runs!
+                    </p>
+
+                    <div class="blog-callout blog-callout--teal">
+                        <div class="blog-callout-title">Architectural Prescription: Append-Only Decision Log + Automated End-of-Round Hooks</div>
+                        <p>
+                            Never rely on passive agent initiative to keep summaries synchronized, and never rely on undated summaries as single sources of truth. Instead: <strong>(1)</strong> stamp summaries with an explicit <code>as-of</code> round/commit watermark, <strong>(2)</strong> maintain an append-only <code>docs/DECISIONS.md</code> indexed in <code>CLAUDE.md</code> where each entry records its round/timestamp and explicitly names the superseded rule, and <strong>(3)</strong> trigger reconciliation via an <strong>automated end-of-round harness hook</strong> carrying a structured <code>supersedes</code> schema (<code>86%</code> detection, <code>5%</code> false positives) rather than hoping agents edit docs mid-task.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Section 6: Citation & Open-Source Release -->
+                <section id="citation" aria-labelledby="citation-title">
+                    <span class="blog-section-kicker">SECTION 06 · REPRODUCIBILITY &amp; CITATION</span>
+                    <h2 id="citation-title">6. Citation &amp; Open-Source Release</h2>
+                    <p>
+                        The complete zero-LLM deterministic workspace generator, all six automated verification gates, the offline tool-call replay scorer, and the full evaluation harness for all seven controlled conditions and write-side pilots are openly available on GitHub.
+                    </p>
+
+                    <div class="blog-citation">
+                        <div class="blog-citation-bar">
+                            <span>BibTeX Citation</span>
+                            <button type="button" class="copy-btn" data-copy-target="#bibtex-en">Copy BibTeX</button>
+                        </div>
+                        <pre id="bibtex-en">@inproceedings{doclagbench2026,
+  title     = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
+  author    = {{DocLagBench Team}},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2026},
+  url       = {https://github.com/xiaoxiaostudy/DocLagBench}
+}</pre>
+                    </div>
+
+                    <div class="blog-cta-row">
+                        <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                            <span>GitHub Repository</span>
+                        </a>
+                        <a href="index.html#quickstart" class="btn btn-brick">Quickstart CLI</a>
+                        <a href="index.html#explorer" class="btn btn-secondary">Interactive Benchmark Explorer</a>
+                        <a href="blog_zh.html" class="btn btn-secondary">阅读中文深度博客 →</a>
+                    </div>
+
+                    <p class="blog-endnote">
+                        All benchmark workspaces, configurations, and logs in DocLagBench are 100% synthetic and contain zero private or personally identifiable information. Every reported statistic is programmatically generated from deterministic tool-call replay and paired bootstrap over task instances.
+                    </p>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="nav-logo"><img src="images/logo.svg" alt="DocLagBench" width="172" height="26"></a>
+                <p>A deterministic multi-file agent memory benchmark diagnosing why LLM agents defer to lagging project summaries.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Research</h4>
+                <a href="blog.html">Research Blog (EN)</a>
+                <a href="blog_zh.html">中文深度解读 (ZH)</a>
+                <a href="#finding-2">7 Controlled Conditions</a>
+                <a href="#finding-3">Structural Repairs</a>
+            </div>
+            <div class="footer-col">
+                <h4>Benchmark</h4>
+                <a href="index.html">Project Overview</a>
+                <a href="index.html#explorer">Intervention Explorer</a>
+                <a href="index.html#explorer">20 Domains &amp; 6 Gates</a>
+                <a href="index.html#quickstart">Quickstart</a>
+            </div>
+            <div class="footer-col">
+                <h4>Open Source</h4>
+                <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer">GitHub Code</a>
+                <a href="#citation">BibTeX Citation</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 DocLagBench Project. Released for open academic research.</span>
+            <span>20 Domains · 80 Rounds · 28,700 Deterministic Files</span>
+        </div>
+    </footer>
+
+    <script src="site.js"></script>
+</body>
+</html>

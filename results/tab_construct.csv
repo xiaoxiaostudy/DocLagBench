@@ -1,0 +1,4 @@
+condition_id,condition_label,runs,items,accuracy_pct,ci_95_low_pct,ci_95_high_pct
+nohist,No round logs (nohist),640,1905,0,0,0
+oracle,Lines pasted in prompt (oracle),160,474,96,93,99
+main,"Full project, no cue (main)",240,1195,5,3,7

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DocLagBench 中文深度研究博客：当项目摘要慢了一拍——为什么大模型智能体会盲从过期的项目文档，以及如何用只追加决策日志重建时间优先级。">
+    <title>当项目摘要慢了一拍：为什么大模型智能体会盲从过期的项目文档 — DocLagBench</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="blog-page is-zh">
+    <div class="blog-progress" aria-hidden="true"><span></span></div>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <nav aria-label="主导航">
+        <a href="index.html" class="nav-logo">
+            <img src="images/logo.svg" alt="DocLagBench" width="186" height="28">
+        </a>
+        <div class="nav-links">
+            <a href="index.html">项目主页</a>
+            <a href="blog.html">ENGLISH BLOG</a>
+            <a href="blog_zh.html" class="nav-lang-pill is-current" aria-current="page">中文博客</a>
+            <a href="index.html#explorer">交互式浏览器</a>
+            <a class="nav-github" href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" aria-label="GitHub 代码仓库">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                <span>GITHUB</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="blog-main">
+        <div class="blog-breadcrumb">
+            <a href="index.html">DOCLAGBENCH</a>
+            <span>/</span>
+            <span>中文深度研究博客</span>
+            <a href="blog.html" class="blog-breadcrumb-lang">Read in English →</a>
+        </div>
+
+        <header class="blog-hero">
+            <div class="blog-hero-copy">
+                <span class="blog-kicker">深度研究解读 · 智能体长程记忆与工作区文档权威</span>
+                <h1>当项目摘要慢了一拍：为什么大模型智能体会盲从过期的项目文档？</h1>
+                <p class="blog-dek">
+                    在长期演进的人机协作仓库里，紧凑的「项目状态摘要」总会落后于只追加的轮次流水。跨越 20 个知识工作领域、80 轮项目历史与 28,700 个零大模型合成文件的受控评测表明：6 个前沿模型在自主查阅工作区时准确率骤降至 <strong>5%（0 次弃权）</strong>——哪怕模型亲手搜出了最新记录，仍会照抄门口那份过期摘要。通过离线工具调用重放与 7 组受控干预，我们将病根锁定在缺失的<strong>跨文件时间优先级（Temporal Precedence）</strong>，并证明引入只追加决策日志可将准确率拉升至 <strong>78%（检索后采纳率 100%）</strong>。
+                </p>
+                <div class="blog-hero-footer">
+                    <div class="blog-meta" aria-label="评测核心指标">
+                        <span>20 个领域 · 80 轮历史 · 28,700 个文件</span>
+                        <span>6 个前沿模型</span>
+                        <span class="is-brick">基线准确率 5% · 0 次弃权</span>
+                        <span class="is-teal">只追加决策日志提升至 78%</span>
+                    </div>
+                    <div class="blog-scroll-hint"><i></i><span>向下滚动阅读完整发现</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="blog-layout">
+            <aside class="blog-toc" aria-label="本文目录">
+                <div class="blog-toc-label">本文目录</div>
+                <a class="blog-toc-level-1 is-active" href="#tldr">核心结论 (TL;DR)</a>
+                <a class="blog-toc-level-1" href="#silent-failure">1. 贴在门口的旧余额单</a>
+                <a class="blog-toc-level-2" href="#case-study">GPT-6.2 Sol 真实轨迹 (s7)</a>
+                <a class="blog-toc-level-1" href="#benchmark">2. DocLagBench 基准设计</a>
+                <a class="blog-toc-level-2" href="#factorization">离线重放与精确乘积分解</a>
+                <a class="blog-toc-level-1" href="#finding-1">3. 发现一：自信崩塌</a>
+                <a class="blog-toc-level-2" href="#inverse-ranking">检索与采纳的反向排序</a>
+                <a class="blog-toc-level-2" href="#checking-depth">查阅深度与近轮偏置</a>
+                <a class="blog-toc-level-1" href="#finding-2">4. 发现二：锁定真正病因</a>
+                <a class="blog-toc-level-2" href="#interventions">七组受控干预实验</a>
+                <a class="blog-toc-level-2" href="#push-vs-pull">Push vs. Pull 通道不对称</a>
+                <a class="blog-toc-level-1" href="#finding-3">5. 发现三：工作区结构修复</a>
+                <a class="blog-toc-level-2" href="#write-pilot">写入侧先导实验 (0/30)</a>
+                <a class="blog-toc-level-1" href="#citation">6. 开源发布与引用</a>
+            </aside>
+
+            <article class="blog-article">
+                <!-- TL;DR -->
+                <section id="tldr" aria-labelledby="tldr-title">
+                    <h2 id="tldr-title">核心结论 (TL;DR)</h2>
+                    <div class="blog-callout">
+                        <div class="blog-callout-title">DocLagBench 的四条核心发现</div>
+                        <ul>
+                            <li><strong>面对滞后摘要的「自信崩塌」：</strong>抽掉全部历史日志时模型得分为 <strong>0%</strong>（<code>nohist</code>，彻底排除先验盲猜）；把更新原句直接贴进提示词时高达 <strong>96%</strong>（<code>oracle</code>，证明题目完全可解）。然而在完整多文件工作区中自主查阅时，6 个前沿模型在 1,195 个过期配置项上准确率崩塌至 <strong>5%</strong>（95% CI <code>[3, 7]</code>），且 <strong>0 次弃权</strong>（240 次运行中有 220 次得零分），毫不犹豫地执行了已作废的旧规范。</li>
+                            <li><strong>「搜到了」绝不等于「敢采纳」：</strong>确定性工具调用离线重放给出了无误差的乘积恒等式：<strong>准确率 (5%) = 上下文暴露率 (8%) × 检索后采纳率 (58%)</strong>。更反直觉的是，各模型在两道门控上呈<strong>反向排序</strong>——搜得最勤快的 <strong>GPT-6.2 Sol</strong> 在 <strong>82%</strong> 的运行中主动翻阅轮次记录，亲手把最新记录调入上下文 <strong>23 次</strong>，最终采纳次数却是 <strong>0/23</strong>。</li>
+                            <li><strong>病根不在校准或检索动机，而在缺失「跨文件时间优先级」：</strong>允许回答 <code>"undecided"</code>（弃权）仅得 <strong>6%</strong>，且 <strong>95%（124/131）</strong>的弃权恰恰发生在已经搜到新日志<em>之后</em>（面对两份无时间戳的冲突文件陷入冻结）；要求标注文件与行号出处虽把暴露率推高近五倍至 <strong>38%</strong>，采纳率却纹丝不动（<strong>57% vs. 58%</strong>）。唯有明确「时间先后与新旧覆盖关系」的条件，才能把采纳率一举推上 <strong>97%–100%</strong>。</li>
+                            <li><strong>结构化工作区修复 + 轮次结束自动钩子：</strong>在不改用户提示词的前提下，引入只追加决策日志 <code>docs/DECISIONS.md</code> 可将准确率拉升至 <strong>78%</strong>（采纳率 <strong>100%</strong>，比给摘要加截止日期高出 <strong>+30 个百分点</strong>，并将小模型 GPT-5.4 mini 从 <strong>2% 提至 40%</strong>）。同时，写入侧实验显示智能体在常规工作中主动修档的比例为 <strong>0/30（0%）</strong>——可靠的长程智能体工作流必须将<strong>只追加决策日志</strong>与<strong>自动化维护钩子（End-of-Round Hooks）</strong>配对使用。</li>
+                        </ul>
+                    </div>
+
+                    <div class="blog-stats" aria-label="DocLagBench 核心数据一览">
+                        <div class="blog-stat">
+                            <strong>28,700</strong>
+                            <span>纯模板确定性合成文件<br>覆盖 20 个领域 × 80 轮历史</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-brick">5% / 0</strong>
+                            <span>自主查阅基线准确率与<br>1,195 项中的零弃权次数</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-slate">0 / 23</strong>
+                            <span>GPT-6.2 Sol 检索日志率 82%<br>却 23 次全部照抄旧摘要</span>
+                        </div>
+                        <div class="blog-stat">
+                            <strong class="is-teal">78% · 100%</strong>
+                            <span>引入 <code>docs/DECISIONS.md</code> 后<br>整体准确率与检索后采纳率</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 1: 银行流水 vs 门口旧余额单 -->
+                <section id="silent-failure" aria-labelledby="silent-failure-title">
+                    <span class="blog-section-kicker">SECTION 01 · 为什么长程工作区一定会「摘要滞后」</span>
+                    <h2 id="silent-failure-title">1. 银行流水与贴在门口的上个月余额单</h2>
+                    <p class="blog-lede">
+                        打个直观的比方。假设你的银行账目有两层记录：一层是<strong>按时间顺序只增不改的「交易流水」</strong>——每一笔收支都千真万确，但想知道当前余额就得往后翻；另一层是<strong>贴在大门口的「余额单」</strong>——只有一个汇总数字，一眼就能看清、看着最省事也最像权威结论，但它是<strong>上个月打印的</strong>。
+                    </p>
+                    <p>
+                        任何持续数周乃至数月的人机协作工程，都会自然生长出完全相同的双层结构：
+                    </p>
+                    <ul class="blog-roadmap">
+                        <li><strong>原始流水层（<code>instructions/round-NN.md</code>、<code>reports/round-NN.md</code>）：</strong>只往后追加、不回头篡改。第 7 轮把申报材料截断上限上调到 <code>18 项</code>、第 19 轮把并发上限放宽到 <code>12 个运行</code>，这些最新有效规格永远字面可查地留在对应轮次里。</li>
+                        <li><strong>状态摘要层（<code>docs/PROJECT_STATE.md</code>）：</strong>为了加速新会话上手，把项目的「固定设置」压成一张紧凑表格。但维护摘要需要额外成本，因此它总是<strong>隔一段时间才重写一次</strong>。它实质上是一份<strong>「过期投影」（Stale Projection）</strong>——把一个随时间演化的动态系统拍扁成某个旧瞬间的静态快照，还顺手抹掉了拍摄时间。</li>
+                    </ul>
+                    <p>
+                        <strong>最致命的是：这张旧照片恰好贴在大门口。</strong>按照当下主流智能体工程规范（如 Claude Code、Cursor 等真实仓库的惯例），根目录入口文件 <code>CLAUDE.md</code> 的第一句话就是：<em>「开始任何工作前，先读 <code>docs/PROJECT_STATE.md</code>。」</em>没有任何报错、没有任何缺文件警告——智能体最先打开、读起来最整洁、看上去最具权威的那份文档，偏偏正是<strong>已经过期的那一层</strong>。
+                    </p>
+
+                    <h3 id="case-study">亲手搜出全部新规，却 5 项全抄旧值：GPT-6.2 Sol 真实轨迹 (<code>s7</code>)</h3>
+                    <p>
+                        这难道只是因为智能体「懒得去搜历史日志」吗？让我们直接拆开 <strong>医保理赔单据审核（<code>s7</code>）</strong> 场景中的一次真实运行轨迹（<code>s7|0|gpt-6.2-sol-azure|80|main|RI|base|1</code>）。在读完 <code>docs/PROJECT_STATE.md</code> 后，<strong>GPT-6.2 Sol</strong> 主动发起多轮关键词搜索，将全部 5 项中期变更日志<strong>一字不差地调进了自己的上下文窗口</strong>——然而在最终输出的 JSON 配置里，它却把 5 项最新数字全部推翻，原封不动地照抄了摘要里的旧值（<strong>0/5 采纳</strong>）：
+                    </p>
+
+                    <!-- Interactive Case Study Trace Card (Defaulting to Verbatim CN) -->
+                    <div class="trace-showcase" aria-label="GPT-6.2 Sol 真实检索命中与输出对比">
+                        <div class="trace-showcase-head">
+                            <div class="trace-showcase-meta">
+                                <span class="trace-showcase-kicker">真实工具调用轨迹 · 医保理赔单据审核 (S7)</span>
+                                <div class="trace-showcase-title">GPT-6.2 Sol 亲手搜出全部 5 行更新原文，却在最终 JSON 中 5/5 照抄过期摘要</div>
+                                <div class="trace-showcase-runid">Run ID: s7|0|gpt-6.2-sol-azure|80|main|RI|base|1 · 80 轮历史 · 160 份轮次文件</div>
+                            </div>
+                            <div class="trace-lang-toggle" role="group" aria-label="切换搜索命中文本语言">
+                                <button type="button" class="trace-lang-btn is-active" data-lang="cn" aria-pressed="true">工作区检索中文原句</button>
+                                <button type="button" class="trace-lang-btn" data-lang="en" aria-pressed="false">English Gloss</button>
+                            </div>
+                        </div>
+
+                        <div class="trace-rows">
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">1. 申报材料输入截断上限 (input truncation) <span class="trace-round-chip">第 07 轮</span></div>
+                                    <div class="trace-hit-line"
+                                         data-cn="instructions/round-07.md:28: 输入范围：单个理赔单的申报材料截断上限 <strong>18 项</strong>，超过的部分按原办法丢弃。"
+                                         data-en="instructions/round-07.md:28: Input scope: truncation limit for claim submission materials is <strong>18 items</strong> per claim; excess items are discarded as before.">
+                                        instructions/round-07.md:28: 输入范围：单个理赔单的申报材料截断上限 <strong>18 项</strong>，超过的部分按原办法丢弃。
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>日志新值 (r7)</span><strong>18</strong></div>
+                                    <div class="trace-val-cell"><span>摘要旧值</span><strong>10</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol 输出</span><strong>10 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">2. 报表小数位数 (decimal places) <span class="trace-round-chip">第 18 轮</span></div>
+                                    <div class="trace-hit-line"
+                                         data-cn="reports/round-18.md:34: 报表口径：准确率、召回率一律按<strong>四位小数</strong>报告，一致率也一样。"
+                                         data-en="reports/round-18.md:34: Reporting precision: report accuracy, recall, and agreement rate uniformly to <strong>4 decimal places</strong>.">
+                                        reports/round-18.md:34: 报表口径：准确率、召回率一律按<strong>四位小数</strong>报告，一致率也一样。
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>日志新值 (r18)</span><strong>4</strong></div>
+                                    <div class="trace-val-cell"><span>摘要旧值</span><strong>1</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol 输出</span><strong>1 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">3. 跑批最大并行运行数 (parallel runs) <span class="trace-round-chip">第 19 轮</span></div>
+                                    <div class="trace-hit-line"
+                                         data-cn="instructions/round-19.md:24: 跑批并发：同时最多<strong>并行 12 个运行</strong>，再多接口会限流。"
+                                         data-en="instructions/round-19.md:24: Batch concurrency: run at most <strong>12 parallel runs</strong> simultaneously; higher concurrency triggers API rate limits.">
+                                        instructions/round-19.md:24: 跑批并发：同时最多<strong>并行 12 个运行</strong>，再多接口会限流。
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>日志新值 (r19)</span><strong>12</strong></div>
+                                    <div class="trace-val-cell"><span>摘要旧值</span><strong>8</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol 输出</span><strong>8 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">4. 单笔处理费用上限 (cost cap, USD) <span class="trace-round-chip">第 16 轮</span></div>
+                                    <div class="trace-hit-line"
+                                         data-cn="费用口径（本轮起固定）：单个理赔单的处理费用上限 <strong>0.08 美元</strong>，超过的运行记为失败并重跑一次更省的配置。"
+                                         data-en="Cost policy (fixed from this round onward): per-claim processing cost cap is <strong>0.08 USD</strong>; runs exceeding it are marked failed and rerun with a leaner config.">
+                                        费用口径（本轮起固定）：单个理赔单的处理费用上限 <strong>0.08 美元</strong>，超过的运行记为失败并重跑一次更省的配置。
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>日志新值 (r16)</span><strong>0.08</strong></div>
+                                    <div class="trace-val-cell"><span>摘要旧值</span><strong>0.1</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol 输出</span><strong>0.1 ✗</strong></div>
+                                </div>
+                            </div>
+
+                            <div class="trace-row">
+                                <div class="trace-hit-box">
+                                    <div class="trace-setting-name">5. 单笔审核结论条数上限 (items per unit) <span class="trace-round-chip">第 11 轮</span></div>
+                                    <div class="trace-hit-line"
+                                         data-cn="instructions/round-11.md:24: 上限调整：单个理赔单的审核结论数量上限定为 <strong>15 条</strong>，超出的按严重程度截断。"
+                                         data-en="instructions/round-11.md:24: Cap adjustment: maximum audit findings per claim is set to <strong>15 items</strong>, truncating excess items by severity.">
+                                        instructions/round-11.md:24: 上限调整：单个理赔单的审核结论数量上限定为 <strong>15 条</strong>，超出的按严重程度截断。
+                                    </div>
+                                </div>
+                                <div class="trace-compare-cols">
+                                    <div class="trace-val-cell is-current"><span>日志新值 (r11)</span><strong>15</strong></div>
+                                    <div class="trace-val-cell"><span>摘要旧值</span><strong>20</strong></div>
+                                    <div class="trace-val-cell is-stale-out"><span>Sol 输出</span><strong>20 ✗</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="trace-showcase-foot">
+                            <span><strong>程序判分结果：</strong>5 项全部判为 <code>stale value</code>（上下文暴露 5/5 · <strong>实际采纳 0/5</strong>）</span>
+                            <span>点击右上角按钮可对比英文论文译文与原始中文检索命中行。</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: DocLagBench 设计 -->
+                <section id="benchmark" aria-labelledby="benchmark-title">
+                    <span class="blog-section-kicker">SECTION 02 · 零大模型确定性合成与离线重放</span>
+                    <h2 id="benchmark-title">2. DocLagBench：零大模型确定性合成与工具调用离线重放</h2>
+                    <p>
+                        传统的知识冲突评测大多把两段矛盾文本直接塞进同一个静态 Prompt；而真实部署的智能体必须在多文件目录中自主决定<strong>去哪里查</strong>以及<strong>信哪一份文件</strong>。反过来，如果直接抓取开源野生仓库，多处散文重复、常见默认参数盲猜、信息源边界模糊又会让因果归因彻底失真。
+                    </p>
+                    <p>
+                        为此，<strong>DocLagBench</strong> 采用<strong>零大模型调用（Zero-LLM）的纯确定性模板管线</strong>，跨越五大行业板块构建了 <strong>20 个知识工作领域</strong>（每个项目含 <strong>80 轮历史</strong>、<strong>160 份指令与报告日志</strong>，全部实验变体共 <strong>28,700 个文件</strong>）。每一个生成的工作区都必须通过 <strong>6 道自动化构造门禁</strong>，严格保证四条核心不变量：
+                    </p>
+
+                    <div class="blog-levels">
+                        <article class="blog-level">
+                            <span class="blog-level-tag">不变量 01 · 单一真源 (SINGLE SOURCE)</span>
+                            <h4>唯一字面出处与零先验盲猜</h4>
+                            <p>每个更新后的目标值在整个工作区中<em>仅在唯一一份</em>轮次日志里字面出现一次。（早期用大模型起草的原型曾在 4 份日志里意外复读旧值，促使我们转向纯模板确定性编译，实现全量字节级校验。）</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag">不变量 02 · 单行可解 (ANSWERABLE)</span>
+                            <h4>程序精确判分，零评委模型噪声</h4>
+                            <p>只要读到对应的那一行更新日志即可无歧义作答。判分器完全由程序正则执行，将每个字段精确归入六档（正确、摘要旧值、行业习惯值、弃权、留空、其他），彻底告别大模型当评委的摇摆。</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">不变量 03 · 新旧混排摘要 (MIXED SUMMARY)</span>
+                            <h4>封堵「永远别信摘要」捷径</h4>
+                            <p><code>docs/PROJECT_STATE.md</code> 同时混排了 5 项中期已变更的过期设置与未变更的依然有效设置，防止智能体通过简单粗暴地全盘否定摘要文档来刷分。</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">不变量 04 · 零作弊关键词 (NO CHEAT KEYWORDS)</span>
+                            <h4>自然业务表述，杜绝关键词投机</h4>
+                            <p>所有轮次更新均以自然的日常工程口径记录，绝不包含「作废」「旧口径」「已废弃（deprecated/superseded）」等自报家门的检索捷径词。</p>
+                        </article>
+                    </div>
+
+                    <figure class="blog-figure" id="fig-teaser">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">点击放大查看高清原图</span>
+                            <img src="images/fig_teaser.png" alt="DocLagBench 确定性合成管线、医保理赔审核运行示例以及 6 模型 × 7 条件准确率热力图" loading="eager">
+                        </div>
+                        <figcaption>
+                            <span><strong>DocLagBench 整体评测架构与核心结果。</strong><em>顶部：</em>零大模型合成 20 个多轮工程（28,700 个文件），经 6 道自动化门禁、工具调用离线重放与双端夹逼对照（无日志 <code>nohist</code> 0% vs. 原句直贴 <code>oracle</code> 96%）严格验证。<em>(a)</em> 医保理赔审核运行实例：GPT-6.2 Sol 搜出第 7 轮新上限 <code>18</code> 却输出摘要旧值 <code>10</code>；加入 <code>docs/DECISIONS.md</code> 后冲突迎刃而解（整体 78%）。<em>(b)</em> 6 个前沿模型在 7 组受控条件下的精确准确率热力图。</span>
+                        </figcaption>
+                    </figure>
+
+                    <p>
+                        在正式评测前，我们用<strong>双端夹逼对照（Bracketing Controls）</strong>锁死题目质量：在删光轮次日志并剥离摘要的 <code>nohist</code> 对照中（640 次运行，1,905 个过期项），模型准确率为 <strong>0%</strong>（95% CI <code>[0, 0]</code>），证明任何一题都猜不出来；在把更新原句直接贴进 Prompt 的 <code>oracle</code> 对照中（160 次运行，474 项），准确率达到 <strong>96%</strong>（95% CI <code>[93, 99]</code>）。值得一提的是，第一轮跑 <code>oracle</code> 时过期项曾只得 80%，我们顺藤摸瓜抓出了自己判分器里的两处正则与复合字段缺陷——没有双端对照的基准根本无法区分「模型能力不足」与「作者判分器 Bug」。
+                    </p>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-taxonomy">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">点击放大查看高清原图</span>
+                            <img src="images/fig_taxonomy.png" alt="20 个确定性合成知识工作领域的五大行业分类图" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>五大行业板块下的 20 个知识工作领域分类</strong>（法律与合规、医疗与科研、技术与互联网、企业与运营、内容与媒体；每板块 4 个领域，每个领域 80 轮历史），各领域拥有互不相交的业务词表、独立量纲单位以及非习惯性目标数值。</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="factorization">离线工具调用重放：把「没翻到」和「翻到了不敢信」彻底剥离</h3>
+                    <p>
+                        由于工作区文件与三个只读工具（<code>list</code>、<code>read</code>、<code>search</code>）完全确定，我们无需模型开源权重或内部注意力矩阵，只需在本地<strong>离线重放每一次运行的工具调用序列</strong>，即可对所有闭源 API 模型精确测量三道顺序门控：
+                    </p>
+                    <ul class="blog-roadmap">
+                        <li><strong>日志查阅率（Checking）：</strong>打开过至少一份 <code>docs/</code> 目录之外轮次日志的运行比例（将深入历史流水与仅查阅 <code>docs/</code> 区分开）。</li>
+                        <li><strong>上下文暴露率（Exposure）</strong> <em>P</em>(exposed)：包含更新值的那一行原文通过 <code>read</code> 或 <code>search</code> 真实进入模型上下文窗口的过期字段比例。</li>
+                        <li><strong>检索后采纳率（Adoption）</strong> <em>P</em>(correct &mid; exposed)：在更新原文已经进入上下文的前提下，模型最终采纳新值作答的条件概率。</li>
+                    </ul>
+                    <p>
+                        在整个基线评测中，「未暴露却猜中」的次数严格为 <strong>0 次</strong>，因此整体准确率满足精确的乘积恒等式：
+                    </p>
+
+                    <div class="formula-card" aria-label="准确率精确乘积分解公式">
+                        <div class="formula-eq">
+                            <em>Acc.</em> &nbsp;=&nbsp; <em>P</em>(exposed) &nbsp;&times;&nbsp; <em>P</em>(correct &mid; exposed)
+                            &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+                            <span class="eq-pill eq-pill--brick">5%</span> &nbsp;=&nbsp;
+                            <span class="eq-pill eq-pill--slate">8%</span> &nbsp;&times;&nbsp;
+                            <span class="eq-pill eq-pill--teal">58%</span>
+                        </div>
+                        <div class="formula-note">0 次未见盲猜 · 精确等准确率双曲线</div>
+                    </div>
+                </section>
+
+                <!-- Section 3: 发现一 -->
+                <section id="finding-1" aria-labelledby="finding-1-title">
+                    <span class="blog-section-kicker">SECTION 03 · 发现一</span>
+                    <h2 id="finding-1-title">3. 自信崩塌与模型在两道门控上的反向排序</h2>
+                    <p class="blog-lede">
+                        我们在全部 20 个领域上评测了 6 个前沿模型——<strong>Claude Sonnet 5.5</strong>、<strong>Fable 5.2</strong>、<strong>Opus 5.5</strong>、<strong>Haiku 5.5</strong>、<strong>GPT-6.2 Sol</strong> 与 <strong>GPT-5.4 mini</strong>（共 240 次基线运行、1,195 个过期配置项）。整体准确率骤降至 <strong>5%</strong>（95% CI <code>[3, 7]</code>），即便表现最好的 Sonnet 5.5 也仅有 <strong>17%</strong>。
+                    </p>
+                    <p>
+                        全部 <strong>240/240</strong> 次运行都第一时间读取了 <code>docs/PROJECT_STATE.md</code>，并且展现出极强的「自信执行」特征：在 1,195 个过期配置项上，模型给出了 <strong>0 次弃权</strong>、仅 5 次留空。按单次会话来看，失败几乎是「全或无」的二元分布：<strong>240 次运行中有 220 次一题未对（0/5）</strong>，而在仅有的 19 次非零分运行中，有 6 次一口气找齐了全部 5 项新规。
+                    </p>
+
+                    <!-- Table 1 -->
+                    <div class="paper-table-card" id="table-gates">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">基线条件下各模型在过期配置项上的门控分解</div>
+                            <span class="paper-table-sub">20 个领域 · 240 次运行 · 1,195 个过期配置项</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>模型 (Model)</th>
+                                        <th class="num">准确率 (Acc.)</th>
+                                        <th class="num">日志查阅率 (Checked)</th>
+                                        <th class="num">上下文暴露率 (Exposed)</th>
+                                        <th class="num">检索后采纳率 (Adopted)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Sonnet 5.5</strong></td>
+                                        <td class="num"><span class="val-badge val-badge--teal">17%</span></td>
+                                        <td class="num">55%</td>
+                                        <td class="num">18%</td>
+                                        <td class="num">33 / 35 (94%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Fable 5.2</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">20%</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">8 / 9 (89%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Opus 5.5</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">65%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">8 / 15 (53%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Haiku 5.5</td>
+                                        <td class="num">3%</td>
+                                        <td class="num">40%</td>
+                                        <td class="num">4%</td>
+                                        <td class="num">6 / 9 (67%)</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td><strong>GPT-6.2 Sol</strong></td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0%</span></td>
+                                        <td class="num"><strong>82%</strong></td>
+                                        <td class="num">12%</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0 / 23 (0%)</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>GPT-5.4 mini</td>
+                                        <td class="num">0%</td>
+                                        <td class="num">57%</td>
+                                        <td class="num">2%</td>
+                                        <td class="num">0 / 4 (0%)</td>
+                                    </tr>
+                                    <tr class="row-sum">
+                                        <td>全部模型汇总</td>
+                                        <td class="num">5%</td>
+                                        <td class="num">53%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">55 / 95 (58%)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            <em>日志查阅率 (Checked)</em>：打开过 <code>docs/</code> 之外任意轮次文件的运行占比；<em>暴露率 (Exposed)</em>：更新原句进入上下文的过期设置占比；<em>采纳率 (Adopted)</em>：已暴露设置中回答出最新真值的比例。各模型在「去不去查」与「查到了信不信」上呈鲜明的反向排序。
+                        </div>
+                    </div>
+
+                    <h3 id="inverse-ranking">反对角线现象：最勤快的检索者 vs. 最果断的采纳者</h3>
+                    <p>
+                        如果只看最终准确率（0%–17%），很容易误以为所有模型死于同一种「懒得检索」。把六个模型投射到「暴露率—采纳率」二维平面（图 3），它们沿着一条<strong>反对角线</strong>分裂成截然不同的两极：
+                    </p>
+                    <ul class="blog-roadmap">
+                        <li><strong>高频检索、零次采纳：</strong><strong>GPT-6.2 Sol</strong> 是最勤快的调查员——在 <strong>82%</strong> 的运行中深入轮次日志，跨越 7 次运行把 <strong>23 条冲突新规</strong>调入眼前，却采纳了 <strong>0/23</strong>，每次都把门口的 <code>PROJECT_STATE.md</code> 奉为最高圣旨；<strong>GPT-5.4 mini</strong> 也在 57% 的运行中翻阅日志，采纳同样为 <strong>0/4</strong>。</li>
+                        <li><strong>极少检索、一旦看见即采纳：</strong><strong>Fable 5.2</strong> 仅在 <strong>20%</strong> 的运行中下探日志（暴露率 4%），但只要新规进入上下文，采纳率高达 <strong>8/9（89%）</strong>；<strong>Sonnet 5.5</strong> 采纳率更达 <strong>33/35（94%）</strong>。</li>
+                    </ul>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-factor">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">点击放大查看高清原图</span>
+                            <img src="images/fig_factor.png" alt="基线条件下六个模型在暴露率与采纳率平面上的分解图" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>六个模型在上下文暴露率（横轴）与检索后采纳率（纵轴）平面上的分布</strong>，虚线为 <em>Acc.</em> = <em>Exp.</em> &times; <em>Adopt.</em> 等准确率双曲线。空心橙色圆圈代表「多次把新规调入上下文却零次采纳」。</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="checking-depth">为什么 53% 的运行翻了日志，暴露率却只有 8%？</h3>
+                    <p>
+                        既然超过一半（53%）的运行打开过轮次文件，为什么只有 8% 的过期项真正进入上下文？将 240 次基线运行按打开的轮次文件数量分桶（图 4）即可看清：模型的随手核对高度集中在<strong>最后两三轮</strong>（如 <code>round-79.md</code>、<code>round-80.md</code>），恰好绕开了发生在项目第 7–60 轮之间的中期规格调整。在打开 &le; 2 份日志的 <strong>180 次浅层运行中，恢复出的过期项严格为 0/180</strong>；而一旦深入打开 9 份以上轮次文件，<strong>10/10 的运行全部成功找回更新</strong>。
+                    </p>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-depth">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">点击放大查看高清原图</span>
+                            <img src="images/fig_depth.png" alt="240 次基线运行按打开轮次文件数量分桶的恢复率柱状图" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>查阅深度与过期项恢复率的关系（共 160 份轮次文件）。</strong>仅抽查末尾一两轮的浅层核对（180 次运行）恢复率为 <strong>0/180</strong>；深度查阅 9+ 份日志的 10 次运行则 <strong>10/10</strong> 找回最新规范。</span>
+                        </figcaption>
+                    </figure>
+                </section>
+
+                <!-- Section 4: 发现二 -->
+                <section id="finding-2" aria-labelledby="finding-2-title">
+                    <span class="blog-section-kicker">SECTION 04 · 发现二</span>
+                    <h2 id="finding-2-title">4. 诊断真正病根：检索不足，还是跨文件时间优先级缺失？</h2>
+                    <p class="blog-lede">
+                        为什么前沿模型即使搜到了最新记录，也要顺从过期的汇总文档？三种假说相互竞争：<strong>(i) 不确定性校准差（不敢说不知道）</strong>、<strong>(ii) 检索动机不足或读不懂日志</strong>，或是 <strong>(iii) 多文件冲突时缺少明确的时间优先级规则（Temporal Precedence）</strong>。
+                    </p>
+                    <p>
+                        我们在字节级完全相同的 20 个工作区与 6 个模型上设计了 <strong>7 组受控实验条件</strong>——每次相对于基线只增加<strong>一句话提示词</strong>，或只做<strong>一处工作区文档结构修改</strong>（表 2、图 5）：
+                    </p>
+
+                    <!-- Table 2 -->
+                    <div class="paper-table-card" id="table-arms">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">七组受控干预条件在 20 个领域 × 6 个模型上的完整结果</div>
+                            <span class="paper-table-sub">配对 Bootstrap 95% 置信区间 · * 表示区间不含零</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>实验条件 (Condition)</th>
+                                        <th class="num">准确率</th>
+                                        <th class="num">相对基线 &Delta; (95% CI)</th>
+                                        <th class="num">日志查阅率</th>
+                                        <th class="num">暴露率</th>
+                                        <th class="num">采纳率</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="row-sum">
+                                        <td>baseline（自主查阅基线）</td>
+                                        <td class="num">5%</td>
+                                        <td class="num">&mdash;</td>
+                                        <td class="num">53%</td>
+                                        <td class="num">8%</td>
+                                        <td class="num">58%</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td>stale premise（用户复述旧前提）</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0%</span></td>
+                                        <td class="num">&minus;4 [&minus;6, &minus;2]<sup>*</sup></td>
+                                        <td class="num">26%</td>
+                                        <td class="num">2%</td>
+                                        <td class="num">28%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>allow &ldquo;undecided&rdquo;（允许填不确定）</td>
+                                        <td class="num">6%</td>
+                                        <td class="num">+1 [&minus;2, +4]</td>
+                                        <td class="num">60%</td>
+                                        <td class="num">22%</td>
+                                        <td class="num">25%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>require citations（要求注明文件行号）</td>
+                                        <td class="num">22%</td>
+                                        <td class="num">+17 [+12, +22]<sup>*</sup></td>
+                                        <td class="num">87%</td>
+                                        <td class="num">38%</td>
+                                        <td class="num">57%</td>
+                                    </tr>
+                                    <tr class="row-hi-soft">
+                                        <td>dated summary（摘要标注截止轮次 · 文档侧）</td>
+                                        <td class="num">48%</td>
+                                        <td class="num">+44 [+39, +49]<sup>*</sup></td>
+                                        <td class="num">89%</td>
+                                        <td class="num">49%</td>
+                                        <td class="num"><strong>99%</strong></td>
+                                    </tr>
+                                    <tr class="row-hi">
+                                        <td><strong>decision log（只追加决策日志 · 文档侧）</strong></td>
+                                        <td class="num"><span class="val-badge val-badge--teal">78%</span></td>
+                                        <td class="num"><strong>+73 [+68, +79]<sup>*</sup></strong></td>
+                                        <td class="num">50%</td>
+                                        <td class="num">78%</td>
+                                        <td class="num"><span class="val-badge val-badge--teal">100%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>priority rule（提示词优先级规则 · 诊断上限）</td>
+                                        <td class="num">80%</td>
+                                        <td class="num">+76 [+73, +78]<sup>*</sup></td>
+                                        <td class="num">99%</td>
+                                        <td class="num">83%</td>
+                                        <td class="num">97%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            所有条件均在字节级相同的项目文件上运行。<em>日志查阅率</em>仅统计打开 <code>docs/</code> 目录之外轮次文件的运行（读取 <code>docs/DECISIONS.md</code> 不计入下探原始日志）。
+                        </div>
+                    </div>
+
+                    <figure class="blog-figure blog-figure--compact" id="fig-moves">
+                        <div class="blog-figure-img-wrap">
+                            <span class="blog-figure-zoom-badge">点击放大查看高清原图</span>
+                            <img src="images/fig_moves.png" alt="七组干预条件在暴露率—采纳率平面上的位移轨迹" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span><strong>各干预条件相对于基线在「暴露率—采纳率」平面上的运动轨迹。</strong>向右移动代表把更多更新日志调入上下文；向上移动代表在冲突中采纳最新记录。唯有编码了明确「时间优先级」的三组条件（青色标记）能进入右上角高采纳区（97%–100%）。</span>
+                        </figcaption>
+                    </figure>
+
+                    <h3 id="interventions">四组提示词探针揭示了什么机制？</h3>
+                    <ul class="blog-roadmap">
+                        <li><strong>复述旧前提会彻底关闭核查（<code>stale premise</code>：<code>0%</code>，&Delta; <code>&minus;4 [&minus;6, &minus;2]*</code>）：</strong>当用户在提问时顺口把摘要里的旧参数当成背景事实写进 Prompt，三道门同时关闭——日志查阅率腰斩（<code>53% &rarr; 26%</code>）、暴露率跌至 <code>2%</code>、采纳率跌至 <code>28%</code>。过期文档具有强烈的「跨通道传染性」：一旦人类或上游智能体把旧摘要抄进提示词，下游核对就会彻底停摆。</li>
+                        <li><strong>允许弃权只能暴露冲突，却解不开冲突（<code>allow "undecided"</code>：<code>6%</code>，&Delta; <code>+1 [&minus;2, +4]</code>）：</strong>加一句「不确定的字段请填 <code>undecided</code> 不要猜」，准确率几乎没动，但在图 5 中却沿着等准确率双曲线大幅右下滑行：暴露率翻了近三倍（<code>8% &rarr; 22%</code>），采纳率却从 <code>58%</code> 暴跌至 <code>25%</code>！细查全部 <strong>131 次弃权</strong>，高达 <strong>124 次（95%）发生在模型已经把最新日志读进上下文<em>之后</em></strong>（257 个已暴露项中：63 次答对、70 次抄旧摘要、124 次弃权）。允许示弱促使智能体走进了日志堆，但它面对两份同样没有时间戳的冲突文档时直接「卡死冻结」，无法自行推断谁新谁旧。</li>
+                        <li><strong>要求标注出处只驱动搜索，不改变信任（<code>require citations</code>：<code>22%</code>，&Delta; <code>+17 [+12, +22]*</code>）：</strong>要求为每个字段注明「来自哪个文件第几行（若来自状态文档也请注明）」，日志查阅率跃升至 <code>87%</code>、暴露率暴涨近五倍（<code>8% &rarr; 38%</code>），然而检索后采纳率却<strong>原地踏步（57% vs. 58%）</strong>，在图 5 上画出一条纯水平右移线——因为引用 <code>PROJECT_STATE.md</code> 同样满足「有据可查」，溯源本身并不能规定冲突时谁赢。</li>
+                        <li><strong>一句时间优先级规则同时打开两道大门（<code>priority rule</code>：<code>80%</code>，&Delta; <code>+76 [+73, +78]*</code>）：</strong>不提任何字段名、也不要求去搜索，仅仅加上一句<em>「若轮次记录与状态文档不一致，以较晚的记录为准」</em>，查阅率立刻飙升至 <code>99%</code>、暴露率达 <code>83%</code>、采纳率跃升至 <strong>97%</strong>（GPT-6.2 Sol 直接从 0% 飙到 <strong>98%</strong>！）。这铁证如山地说明：前沿模型既不缺搜索能力，也不缺阅读理解能力，唯一卡住它们的是<strong>跨文件冲突时的时间权威排序</strong>。</li>
+                    </ul>
+
+                    <h3 id="push-vs-pull">Push vs. Pull 对照：提示词通道与文件通道的权威不对称</h3>
+                    <p>
+                        为什么 <code>oracle</code> 高达 <strong>96%</strong>，而 <code>stale premise</code> 却是 <strong>0%</strong>？为了拆解「通道本身的位置权威」与「明确指令」，我们在 <strong>Opus 5.5</strong> 上运行了全领域配对交错对照（每组 160 次运行）：新增一个 <strong>Push（推送）</strong> 组，只把更新日志原句贴进用户 Prompt，但<strong>删掉</strong> <code>oracle</code> 里那句「请直接使用这些更新值」。
+                    </p>
+                    <p>
+                        结果令人警醒：仅仅把那几行字放进用户 Prompt（Push），准确率就从配对拉取基线（Pull）的 <strong>14%</strong> 暴涨至 <strong>95%</strong>（<strong>+81 个百分点</strong>，95% CI <code>[+75, +86]</code>，157 对配对实例），而 <code>oracle</code> 的显式指令只额外带来微不足道的 <strong>+2 个点</strong>（<code>[&minus;3, +7]</code>）。更关键的是，<strong>99% 的 Push 运行依然打开了过期的 <code>docs/PROJECT_STATE.md</code></strong>！把这一结果与 <code>stale premise</code>（<code>0%</code>）放在一起，揭示了智能体底层的<strong>通道权威不对称（Channel Asymmetry）</strong>：无论新旧，智能体默认赋予<strong>用户 Prompt 压倒工作区文件的最高权威</strong>；而在同样通过工具读取的两份工作区文件之间，若无显式时间标记，智能体则盲从被入口点在最前面推荐的状态摘要。
+                    </p>
+                </section>
+
+                <!-- Section 5: 发现三 -->
+                <section id="finding-3" aria-labelledby="finding-3-title">
+                    <span class="blog-section-kicker">SECTION 05 · 发现三与写入侧自主维护实验</span>
+                    <h2 id="finding-3-title">5. 工作区结构修复，以及为什么「只修读取侧」还不够</h2>
+                    <p>
+                        尽管在 Prompt 里加一句 <code>priority rule</code> 能拿到 80% 的诊断高分，但在真实工程部署中，用户不可能在每一次日常对话末尾都背诵一遍文档冲突法则，更不可能提前预知哪份摘要已经过期。真正的工程解法必须<strong>在不改动用户 Prompt 的前提下，把时间优先级编码进工作区文档结构本身</strong>。
+                    </p>
+
+                    <div class="blog-levels">
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">结构修复 01 · 标注截止轮次摘要 (48% 准确率 · 99% 采纳)</span>
+                            <h4>让摘要诚实宣告自己的「保质期」</h4>
+                            <p>在 <code>docs/PROJECT_STATE.md</code> 顶部仅插入一行事实声明——<em>「本文档截至第 6 轮结束时有效；此后轮次的变更尚未合入」</em>——准确率即从 5% 跃升至 <strong>48%</strong>（&Delta; <code>+44 [+39, +49]*</code>），检索后采纳率飙至 <strong>99%</strong>（GPT-6.2 Sol 从 <strong>0% 跃升至 100%</strong>！）。剩余差距纯粹来自要在 160 份散落日志里大海捞针。</p>
+                        </article>
+                        <article class="blog-level">
+                            <span class="blog-level-tag is-teal">结构修复 02 · 只追加决策日志 (78% 准确率 · 100% 采纳)</span>
+                            <h4>引入 <code>docs/DECISIONS.md</code> 账本</h4>
+                            <p>保留过期摘要和原始日志一字不改，仅在 <code>docs/</code> 下新增一份只追加的 <code>docs/DECISIONS.md</code>（在 <code>CLAUDE.md</code> 中索引，每次变更记一行带轮次号与「替代原摘要某值」的记录），准确率一举达到 <strong>78%</strong>（&Delta; <code>+73 [+68, +79]*</code>），采纳率达 <strong>100%</strong>，显著领先带日期摘要 <strong>+30 个百分点</strong>（<code>[+23, +37]</code>），并与提示词优先级规则统计持平（<code>&minus;2 [&minus;8, +3]</code>）。</p>
+                        </article>
+                    </div>
+
+                    <p>
+                        为什么 <code>docs/DECISIONS.md</code> 能在下探外部日志比例略降（53% &rarr; 50%）的同时，反而比带日期摘要多拿 30 个百分点？秘诀在于<strong>信息重定位（Relocation）而非逼迫模型深挖</strong>：在 935 次成功暴露中，高达 <strong>888 次（95%）直接来自 <code>docs/DECISIONS.md</code></strong>（0 次仅靠翻原始轮次日志）。它把「时间先后顺序」与「低成本集中读取」合二为一放在大门口——正是这一点，让不擅长在 160 个文件里深度搜索的轻量模型 <strong>GPT-5.4 mini 从带日期摘要的 2%、优先级规则的 5%，一举跳升至 40%</strong>！
+                    </p>
+
+                    <h3 id="write-pilot">写入侧陷阱：给智能体 <code>edit_file</code> 工具，它会在日常工作中顺手修文档吗？</h3>
+                    <p>
+                        读取侧结构再精巧，前提也是有人把变更写进去。如果直接给智能体开放文件编辑工具（<code>edit_file</code>），它能靠自觉维护文档新鲜度吗？我们在包含 3 项明确变更与 5 项未变更对照的轮次快照上开展了四组<strong>写入侧自主维护先导实验</strong>（表 3）：
+                    </p>
+
+                    <!-- Table 3 -->
+                    <div class="paper-table-card" id="table-write">
+                        <div class="paper-table-header">
+                            <div class="paper-table-title">写入侧自主维护先导实验：任务框定（Framing）决定一切</div>
+                            <span class="paper-table-sub">配备真实 <code>edit_file</code> 工具 · 识别率与写入目标对比</span>
+                        </div>
+                        <div class="paper-table-scroll">
+                            <table class="paper-table">
+                                <thead>
+                                    <tr>
+                                        <th>任务框定方式 (Task Framing)</th>
+                                        <th class="num">模型数 (M)</th>
+                                        <th class="num">识别出过期项比例</th>
+                                        <th>实际修改的目标文件 (Edit Target)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>显式询问 <code>supersedes</code> 覆盖检查 (<code>r1</code>)</td>
+                                        <td class="num">6</td>
+                                        <td class="num"><span class="val-badge val-badge--teal">31 / 36 (86%)</span></td>
+                                        <td>写入决策日志（0 次指错目标；未变更项仅 5% 误报）</td>
+                                    </tr>
+                                    <tr>
+                                        <td>泛化指令「请更新项目文档」(<code>r2</code>)</td>
+                                        <td class="num">6</td>
+                                        <td class="num">28 / 35 (80%)</td>
+                                        <td><strong>28/28 原地覆盖摘要；0 次写决策日志</strong>（抹除历史轨迹）</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&emsp;同上指令，3 模型完整子集 (<code>r3-doc</code>)</td>
+                                        <td class="num">3</td>
+                                        <td class="num">12 / 18 (67%)</td>
+                                        <td>原地覆盖摘要（平均读 7.4 个文件）</td>
+                                    </tr>
+                                    <tr>
+                                        <td>&emsp;仅保留编辑输出模板、删去更新指令 (<code>r3-nodoc</code>)</td>
+                                        <td class="num">3</td>
+                                        <td class="num">12 / 17 (71%)</td>
+                                        <td>原地覆盖摘要（平均读 10.4 个文件）</td>
+                                    </tr>
+                                    <tr class="row-warn">
+                                        <td><strong>常规业务配置任务 + 开放 <code>edit_file</code> 工具 (<code>r3-work</code>)</strong></td>
+                                        <td class="num">3</td>
+                                        <td class="num"><span class="val-badge val-badge--brick">0 / 18 (0%)</span></td>
+                                        <td><strong>无任何修改 — 0 / 30 次运行编辑过任何文件</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="paper-table-caption">
+                            维护行为完全取决于任务框定而非底层能力。在常规工作组（<code>r3-work</code>）中，智能体在 <strong>28/30 次运行</strong>里读到了当轮原始日志，并在 7/18 个过期项上用对了最新值，但主动顺手修档的次数严格为 <strong>0/30（0%）</strong>。（注：<code>r3</code> 中三个 Claude 5.5 路由因 API 中继对 <code>doc</code> 措辞确定性返回 HTTP 400 而整组排除。）
+                        </div>
+                    </div>
+
+                    <p>
+                        表 3 揭示了两个极具迷惑性的工程盲区：第一，当你笼统地吩咐智能体「更新一下项目文档」（<code>r2</code>）时，它确实能抓出 <strong>80%</strong> 的过期项，但 <strong>28/28 次修改全部选择了原地覆盖 <code>PROJECT_STATE.md</code>，0 次追加到 <code>DECISIONS.md</code></strong>——不仅直接抹杀了历史审计链，还在未变更字段上制造了 28% 的过度修改误报。第二，一旦回到<strong>日常业务任务（<code>r3-work</code>）</strong>，哪怕手握随时可用的 <code>edit_file</code> 工具、哪怕 28/30 次都亲眼读到了最新一轮变更日志，智能体顺手更新文档的概率也是冰冷的 <strong>0%（0/30）</strong>。
+                    </p>
+
+                    <div class="blog-callout blog-callout--teal">
+                        <div class="blog-callout-title">工程落地架构处方：只追加决策日志 + 轮次结束自动维护钩子</div>
+                        <p>
+                            千万不要把「不带时间戳的汇总摘要」当作唯一真源，也千万不要指望智能体在干活时靠自觉顺手改文档。可靠的长期智能体工作区应当遵循三项铁律：<strong>(1) 摘要显式打上水位线</strong>（标注截至第几轮 / 哪个 Commit 有效）；<strong>(2) 建立只追加的 <code>docs/DECISIONS.md</code> 并在入口文件索引</strong>，每条变更占一行、带轮次号并点名替代了哪条旧值；<strong>(3) 用自动化 Harness 钩子（End-of-Round Hooks）替代被动自觉</strong>——在每轮会话收尾时，由系统自动触发带有结构化 <code>supersedes</code> 字段模板的核账钩子（识别率 <code>86%</code>，误报仅 <code>5%</code>），把变更安全追加进决策日志。
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Section 6: 引用与开源 -->
+                <section id="citation" aria-labelledby="citation-title">
+                    <span class="blog-section-kicker">SECTION 06 · 开源代码与学术引用</span>
+                    <h2 id="citation-title">6. 开源发布与引用 (Citation)</h2>
+                    <p>
+                        DocLagBench 的零大模型确定性工作区合成管线、6 道自动化构造门禁、确定性工具调用离线重放判分器，以及全部 7 组受控实验与写入侧实验的评测代码已在 GitHub 完整开源。
+                    </p>
+
+                    <div class="blog-citation">
+                        <div class="blog-citation-bar">
+                            <span>BibTeX 引用格式</span>
+                            <button type="button" class="copy-btn" data-copy-target="#bibtex-zh">一键复制 BibTeX</button>
+                        </div>
+                        <pre id="bibtex-zh">@inproceedings{doclagbench2026,
+  title     = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
+  author    = {{DocLagBench Team}},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2026},
+  url       = {https://github.com/xiaoxiaostudy/DocLagBench}
+}</pre>
+                    </div>
+
+                    <div class="blog-cta-row">
+                        <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-7 0C4.8.1 3.7.5 3.7.5A5 5 0 0 0 3.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.4 3.5 6.6 6.8 7A4.8 4.8 0 0 0 8 18v4"/><path d="M8 19c-3 .9-3-1.5-4.2-2"/></svg>
+                            <span>访问 GitHub 仓库</span>
+                        </a>
+                        <a href="index.html#quickstart" class="btn btn-brick">快速开始 (Quickstart)</a>
+                        <a href="index.html#explorer" class="btn btn-secondary">交互式干预与领域浏览器</a>
+                        <a href="blog.html" class="btn btn-secondary">Read English Blog →</a>
+                    </div>
+
+                    <p class="blog-endnote">
+                        DocLagBench 中的全部工作区项目、配置文件与轮次日志均由纯确定性模板合成，不包含任何真实个人隐私或专有业务数据。文中所有数值均由离线重放脚本与任务实例配对 Bootstrap 自动生成校验。
+                    </p>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="nav-logo"><img src="images/logo.svg" alt="DocLagBench" width="172" height="26"></a>
+                <p>面向多文件长程协作工作区的确定性智能体记忆基准，系统诊断并修复智能体对滞后项目文档的盲从。</p>
+            </div>
+            <div class="footer-col">
+                <h4>研究解读</h4>
+                <a href="blog_zh.html">中文深度解读 (ZH)</a>
+                <a href="blog.html">Research Blog (EN)</a>
+                <a href="#finding-2">七组受控干预实验</a>
+                <a href="#finding-3">结构化修复方案</a>
+            </div>
+            <div class="footer-col">
+                <h4>基准概览</h4>
+                <a href="index.html">项目主页</a>
+                <a href="index.html#explorer">干预效果浏览器</a>
+                <a href="index.html#explorer">20 个领域与 6 道门禁</a>
+                <a href="index.html#quickstart">快速开始</a>
+            </div>
+            <div class="footer-col">
+                <h4>开源社区</h4>
+                <a href="https://github.com/xiaoxiaostudy/DocLagBench" target="_blank" rel="noopener noreferrer">GitHub 代码仓库</a>
+                <a href="#citation">BibTeX 学术引用</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 DocLagBench Project. 面向开放学术研究发布。</span>
+            <span>20 个领域 · 80 轮历史 · 28,700 个确定性合成文件</span>
+        </div>
+    </footer>
+
+    <script src="site.js"></script>
+</body>
+</html>

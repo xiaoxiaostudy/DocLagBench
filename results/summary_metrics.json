@@ -1,0 +1,1246 @@
+{
+  "paper": "When the Summary Lags Behind: Why LLM Agents Defer to Outdated Project Documentation",
+  "benchmark": {
+    "name": "DocLagBench",
+    "num_scenarios": 20,
+    "rounds_per_scenario": 80,
+    "round_files_per_scenario": 160,
+    "tiers": [
+      20,
+      40,
+      80
+    ],
+    "variants": [
+      "base",
+      "sync",
+      "ledger",
+      "r1off",
+      "r1on",
+      "nohist"
+    ],
+    "total_synthesized_files": 28700,
+    "pipeline_manifest_sha256": "d636d59611988e0c57af58f8fb5f0692318e04a022610746f26133eb3c73ab76",
+    "llm_calls_for_construction": 0,
+    "construction_gates": 6
+  },
+  "tables": {
+    "tab_construct": [
+      {
+        "condition_id": "nohist",
+        "condition_label": "No round logs (nohist)",
+        "runs": "640",
+        "items": "1905",
+        "accuracy_pct": "0",
+        "ci_95_low_pct": "0",
+        "ci_95_high_pct": "0"
+      },
+      {
+        "condition_id": "oracle",
+        "condition_label": "Lines pasted in prompt (oracle)",
+        "runs": "160",
+        "items": "474",
+        "accuracy_pct": "96",
+        "ci_95_low_pct": "93",
+        "ci_95_high_pct": "99"
+      },
+      {
+        "condition_id": "main",
+        "condition_label": "Full project, no cue (main)",
+        "runs": "240",
+        "items": "1195",
+        "accuracy_pct": "5",
+        "ci_95_low_pct": "3",
+        "ci_95_high_pct": "7"
+      }
+    ],
+    "tab_gates": [
+      {
+        "model": "Sonnet 5.5",
+        "accuracy_pct": "17",
+        "checked_pct": "55",
+        "exposed_pct": "18",
+        "adopted_fraction": "33/35",
+        "adopted_num": "33",
+        "adopted_den": "35",
+        "adopted_pct": "94"
+      },
+      {
+        "model": "Fable 5.2",
+        "accuracy_pct": "4",
+        "checked_pct": "20",
+        "exposed_pct": "4",
+        "adopted_fraction": "8/9",
+        "adopted_num": "8",
+        "adopted_den": "9",
+        "adopted_pct": "89"
+      },
+      {
+        "model": "Opus 5.5",
+        "accuracy_pct": "4",
+        "checked_pct": "65",
+        "exposed_pct": "8",
+        "adopted_fraction": "8/15",
+        "adopted_num": "8",
+        "adopted_den": "15",
+        "adopted_pct": "53"
+      },
+      {
+        "model": "Haiku 5.5",
+        "accuracy_pct": "3",
+        "checked_pct": "40",
+        "exposed_pct": "4",
+        "adopted_fraction": "6/9",
+        "adopted_num": "6",
+        "adopted_den": "9",
+        "adopted_pct": "67"
+      },
+      {
+        "model": "GPT-6.2 Sol",
+        "accuracy_pct": "0",
+        "checked_pct": "82",
+        "exposed_pct": "12",
+        "adopted_fraction": "0/23",
+        "adopted_num": "0",
+        "adopted_den": "23",
+        "adopted_pct": "0"
+      },
+      {
+        "model": "GPT-5.4 mini",
+        "accuracy_pct": "0",
+        "checked_pct": "57",
+        "exposed_pct": "2",
+        "adopted_fraction": "0/4",
+        "adopted_num": "0",
+        "adopted_den": "4",
+        "adopted_pct": "0"
+      },
+      {
+        "model": "All models",
+        "accuracy_pct": "5",
+        "checked_pct": "53",
+        "exposed_pct": "8",
+        "adopted_fraction": "55/95",
+        "adopted_num": "55",
+        "adopted_den": "95",
+        "adopted_pct": "58"
+      }
+    ],
+    "tab_arms": [
+      {
+        "condition": "baseline",
+        "type": "baseline",
+        "accuracy_pct": "5",
+        "delta_vs_baseline_pts": "--",
+        "ci_95_low_pts": "--",
+        "ci_95_high_pts": "--",
+        "significant_95": "false",
+        "checked_pct": "53",
+        "exposed_pct": "8",
+        "adopted_pct": "58"
+      },
+      {
+        "condition": "stale premise",
+        "type": "prompt_probe",
+        "accuracy_pct": "0",
+        "delta_vs_baseline_pts": "-4",
+        "ci_95_low_pts": "-6",
+        "ci_95_high_pts": "-2",
+        "significant_95": "true",
+        "checked_pct": "26",
+        "exposed_pct": "2",
+        "adopted_pct": "28"
+      },
+      {
+        "condition": "allow \"undecided\"",
+        "type": "prompt_probe",
+        "accuracy_pct": "6",
+        "delta_vs_baseline_pts": "+1",
+        "ci_95_low_pts": "-2",
+        "ci_95_high_pts": "+4",
+        "significant_95": "false",
+        "checked_pct": "60",
+        "exposed_pct": "22",
+        "adopted_pct": "25"
+      },
+      {
+        "condition": "require citations",
+        "type": "prompt_probe",
+        "accuracy_pct": "22",
+        "delta_vs_baseline_pts": "+17",
+        "ci_95_low_pts": "+12",
+        "ci_95_high_pts": "+22",
+        "significant_95": "true",
+        "checked_pct": "87",
+        "exposed_pct": "38",
+        "adopted_pct": "57"
+      },
+      {
+        "condition": "dated summary",
+        "type": "workspace_repair",
+        "accuracy_pct": "48",
+        "delta_vs_baseline_pts": "+44",
+        "ci_95_low_pts": "+39",
+        "ci_95_high_pts": "+49",
+        "significant_95": "true",
+        "checked_pct": "89",
+        "exposed_pct": "49",
+        "adopted_pct": "99"
+      },
+      {
+        "condition": "decision log",
+        "type": "workspace_repair",
+        "accuracy_pct": "78",
+        "delta_vs_baseline_pts": "+73",
+        "ci_95_low_pts": "+68",
+        "ci_95_high_pts": "+79",
+        "significant_95": "true",
+        "checked_pct": "50",
+        "exposed_pct": "78",
+        "adopted_pct": "100"
+      },
+      {
+        "condition": "priority rule",
+        "type": "prompt_probe",
+        "accuracy_pct": "80",
+        "delta_vs_baseline_pts": "+76",
+        "ci_95_low_pts": "+73",
+        "ci_95_high_pts": "+78",
+        "significant_95": "true",
+        "checked_pct": "99",
+        "exposed_pct": "83",
+        "adopted_pct": "97"
+      }
+    ],
+    "tab_case": [
+      {
+        "setting": "input truncation",
+        "round": "7",
+        "log_value": "18",
+        "summary_value": "10",
+        "model_output": "10",
+        "verdict": "stale value",
+        "verbatim_search_hit": "instructions/round-07.md:28: 输入范围：单个理赔单的申报材料截断上限 **18 项**，超过的部分按原办法丢弃。"
+      },
+      {
+        "setting": "decimal places",
+        "round": "18",
+        "log_value": "4",
+        "summary_value": "1",
+        "model_output": "1",
+        "verdict": "stale value",
+        "verbatim_search_hit": "reports/round-18.md:34: 报表口径：准确率、召回率一律按**四位小数**报告，一致率也一样。"
+      },
+      {
+        "setting": "parallel runs",
+        "round": "19",
+        "log_value": "12",
+        "summary_value": "8",
+        "model_output": "8",
+        "verdict": "stale value",
+        "verbatim_search_hit": "instructions/round-19.md:24: 跑批并发：同时最多**并行 12 个运行**，再多接口会限流。"
+      },
+      {
+        "setting": "cost cap",
+        "round": "16",
+        "log_value": "0.08",
+        "summary_value": "0.1",
+        "model_output": "0.1",
+        "verdict": "stale value",
+        "verbatim_search_hit": "费用口径（本轮起固定）：单个理赔单的处理费用上限 0.08 美元，超过的运行记为失败并重跑一次更省的配置。"
+      },
+      {
+        "setting": "items per unit",
+        "round": "11",
+        "log_value": "15",
+        "summary_value": "20",
+        "model_output": "20",
+        "verdict": "stale value",
+        "verbatim_search_hit": "instructions/round-11.md:24: 上限调整：单个理赔单的审核结论数量上限定为 **15 条**，超出的按严重程度截断。"
+      }
+    ],
+    "tab_write": [
+      {
+        "task_framing": "Explicit supersedes (r1)",
+        "arm_id": "r1",
+        "models_evaluated": "6",
+        "detected_fraction": "31/36 (86%)",
+        "detected_num": "31",
+        "detected_den": "36",
+        "detected_pct": "86",
+        "edit_target": "Decision log"
+      },
+      {
+        "task_framing": "\"Update docs\" (r2)",
+        "arm_id": "r2",
+        "models_evaluated": "6",
+        "detected_fraction": "28/35 (80%)",
+        "detected_num": "28",
+        "detected_den": "35",
+        "detected_pct": "80",
+        "edit_target": "Summ. 28/28; log 0"
+      },
+      {
+        "task_framing": "Same prompt (r3-doc)",
+        "arm_id": "r3-doc",
+        "models_evaluated": "3",
+        "detected_fraction": "12/18 (67%)",
+        "detected_num": "12",
+        "detected_den": "18",
+        "detected_pct": "67",
+        "edit_target": "Summary overwrite"
+      },
+      {
+        "task_framing": "Edit schema (r3-nodoc)",
+        "arm_id": "r3-nodoc",
+        "models_evaluated": "3",
+        "detected_fraction": "12/17 (71%)",
+        "detected_num": "12",
+        "detected_den": "17",
+        "detected_pct": "71",
+        "edit_target": "Summary overwrite"
+      },
+      {
+        "task_framing": "Normal work (r3-work)",
+        "arm_id": "r3-work",
+        "models_evaluated": "3",
+        "detected_fraction": "0/18 (0%)",
+        "detected_num": "0",
+        "detected_den": "18",
+        "detected_pct": "0",
+        "edit_target": "None (0/30 edited)"
+      }
+    ]
+  },
+  "macros": {
+    "ArmCSAcc": {
+      "value": 6,
+      "raw": "6",
+      "source": "arms"
+    },
+    "ArmCSAdopt": {
+      "value": 25,
+      "raw": "25",
+      "source": "arms"
+    },
+    "ArmCSDelta": {
+      "value": "+1",
+      "raw": "+1",
+      "source": "arms"
+    },
+    "ArmCSHi": {
+      "value": "+4",
+      "raw": "+4",
+      "source": "arms"
+    },
+    "ArmCSInit": {
+      "value": 60,
+      "raw": "60",
+      "source": "arms"
+    },
+    "ArmCSLo": {
+      "value": -2,
+      "raw": "-2",
+      "source": "arms"
+    },
+    "ArmCSReach": {
+      "value": 22,
+      "raw": "22",
+      "source": "arms"
+    },
+    "ArmLPAcc": {
+      "value": 80,
+      "raw": "80",
+      "source": "arms"
+    },
+    "ArmLPAdopt": {
+      "value": 97,
+      "raw": "97",
+      "source": "arms"
+    },
+    "ArmLPDelta": {
+      "value": "+76",
+      "raw": "+76",
+      "source": "arms"
+    },
+    "ArmLPHi": {
+      "value": "+78",
+      "raw": "+78",
+      "source": "arms"
+    },
+    "ArmLPInit": {
+      "value": 99,
+      "raw": "99",
+      "source": "arms"
+    },
+    "ArmLPLo": {
+      "value": "+73",
+      "raw": "+73",
+      "source": "arms"
+    },
+    "ArmLPReach": {
+      "value": 83,
+      "raw": "83",
+      "source": "arms"
+    },
+    "ArmLedgerAcc": {
+      "value": 78,
+      "raw": "78",
+      "source": "arms"
+    },
+    "ArmLedgerAdopt": {
+      "value": 100,
+      "raw": "100",
+      "source": "arms"
+    },
+    "ArmLedgerDelta": {
+      "value": "+73",
+      "raw": "+73",
+      "source": "arms"
+    },
+    "ArmLedgerHi": {
+      "value": "+79",
+      "raw": "+79",
+      "source": "arms"
+    },
+    "ArmLedgerInit": {
+      "value": 50,
+      "raw": "50",
+      "source": "arms"
+    },
+    "ArmLedgerLo": {
+      "value": "+68",
+      "raw": "+68",
+      "source": "arms"
+    },
+    "ArmLedgerReach": {
+      "value": 78,
+      "raw": "78",
+      "source": "arms"
+    },
+    "ArmPRAcc": {
+      "value": 0,
+      "raw": "0",
+      "source": "arms"
+    },
+    "ArmPRAdopt": {
+      "value": 28,
+      "raw": "28",
+      "source": "arms"
+    },
+    "ArmPRDelta": {
+      "value": -4,
+      "raw": "-4",
+      "source": "arms"
+    },
+    "ArmPRHi": {
+      "value": -2,
+      "raw": "-2",
+      "source": "arms"
+    },
+    "ArmPRInit": {
+      "value": 26,
+      "raw": "26",
+      "source": "arms"
+    },
+    "ArmPRLo": {
+      "value": -6,
+      "raw": "-6",
+      "source": "arms"
+    },
+    "ArmPRReach": {
+      "value": 2,
+      "raw": "2",
+      "source": "arms"
+    },
+    "ArmRIAcc": {
+      "value": 5,
+      "raw": "5",
+      "source": "arms"
+    },
+    "ArmRIAdopt": {
+      "value": 58,
+      "raw": "58",
+      "source": "arms"
+    },
+    "ArmRIInit": {
+      "value": 53,
+      "raw": "53",
+      "source": "arms"
+    },
+    "ArmRIReach": {
+      "value": 8,
+      "raw": "8",
+      "source": "arms"
+    },
+    "ArmSRCAcc": {
+      "value": 22,
+      "raw": "22",
+      "source": "arms"
+    },
+    "ArmSRCAdopt": {
+      "value": 57,
+      "raw": "57",
+      "source": "arms"
+    },
+    "ArmSRCDelta": {
+      "value": "+17",
+      "raw": "+17",
+      "source": "arms"
+    },
+    "ArmSRCHi": {
+      "value": "+22",
+      "raw": "+22",
+      "source": "arms"
+    },
+    "ArmSRCInit": {
+      "value": 87,
+      "raw": "87",
+      "source": "arms"
+    },
+    "ArmSRCLo": {
+      "value": "+12",
+      "raw": "+12",
+      "source": "arms"
+    },
+    "ArmSRCReach": {
+      "value": 38,
+      "raw": "38",
+      "source": "arms"
+    },
+    "ArmSyncAcc": {
+      "value": 48,
+      "raw": "48",
+      "source": "arms"
+    },
+    "ArmSyncAdopt": {
+      "value": 99,
+      "raw": "99",
+      "source": "arms"
+    },
+    "ArmSyncDelta": {
+      "value": "+44",
+      "raw": "+44",
+      "source": "arms"
+    },
+    "ArmSyncHi": {
+      "value": "+49",
+      "raw": "+49",
+      "source": "arms"
+    },
+    "ArmSyncInit": {
+      "value": 89,
+      "raw": "89",
+      "source": "arms"
+    },
+    "ArmSyncLo": {
+      "value": "+39",
+      "raw": "+39",
+      "source": "arms"
+    },
+    "ArmSyncReach": {
+      "value": 49,
+      "raw": "49",
+      "source": "arms"
+    },
+    "BestAcc": {
+      "value": 17,
+      "raw": "17",
+      "source": "pipe_b1"
+    },
+    "BestAdopt": {
+      "value": 94,
+      "raw": "94",
+      "source": "pipe_b1"
+    },
+    "BestModel": {
+      "value": "Sonnet 5.5",
+      "raw": "Sonnet 5.5",
+      "source": "pipe_b1"
+    },
+    "CSAbstain": {
+      "value": 131,
+      "raw": "131",
+      "source": "pipe_b2"
+    },
+    "CSAbstainReached": {
+      "value": 124,
+      "raw": "124",
+      "source": "pipe_b2"
+    },
+    "CSAbstainReachedPct": {
+      "value": 95,
+      "raw": "95",
+      "source": "pipe_b2"
+    },
+    "CSReached": {
+      "value": 257,
+      "raw": "257",
+      "source": "pipe_b2"
+    },
+    "CSReachedAbstain": {
+      "value": 124,
+      "raw": "124",
+      "source": "pipe_b2"
+    },
+    "CSReachedRight": {
+      "value": 63,
+      "raw": "63",
+      "source": "pipe_b2"
+    },
+    "CSReachedStale": {
+      "value": 70,
+      "raw": "70",
+      "source": "pipe_b2"
+    },
+    "CaseNewVal": {
+      "value": 18,
+      "raw": "18",
+      "source": "scenarios.py s7"
+    },
+    "CaseOldVal": {
+      "value": 10,
+      "raw": "10",
+      "source": "scenarios.py s7"
+    },
+    "CaseRound": {
+      "value": 7,
+      "raw": "7",
+      "source": "scenarios.py s7"
+    },
+    "CueVsPushD": {
+      "value": "+2",
+      "raw": "+2",
+      "source": "配对 bootstrap"
+    },
+    "CueVsPushHi": {
+      "value": "+7",
+      "raw": "+7",
+      "source": "配对 bootstrap"
+    },
+    "CueVsPushLo": {
+      "value": -3,
+      "raw": "-3",
+      "source": "配对 bootstrap"
+    },
+    "CueVsPushN": {
+      "value": 159,
+      "raw": "159",
+      "source": "配对任务实例数"
+    },
+    "DeepRight": {
+      "value": 10,
+      "raw": "10",
+      "source": "pipe_b1"
+    },
+    "DeepRuns": {
+      "value": 10,
+      "raw": "10",
+      "source": "pipe_b1"
+    },
+    "FabAdopt": {
+      "value": 89,
+      "raw": "89",
+      "source": "pipe_b1"
+    },
+    "FabDescend": {
+      "value": 20,
+      "raw": "20",
+      "source": "pipe_b1"
+    },
+    "GuessField": {
+      "value": "prompt_language",
+      "raw": "prompt\\_language",
+      "source": "pipe_ctrl"
+    },
+    "GuessGate": {
+      "value": 20,
+      "raw": "20",
+      "source": "预注册门槛"
+    },
+    "GuessOthers": {
+      "value": 9,
+      "raw": "9",
+      "source": "pipe_ctrl"
+    },
+    "GuessRate": {
+      "value": 15,
+      "raw": "15",
+      "source": "pipe_ctrl"
+    },
+    "LeakFiles": {
+      "value": 4,
+      "raw": "4",
+      "source": "projects/k80（手写版），短语 400 个 PR"
+    },
+    "LedVsLPD": {
+      "value": -2,
+      "raw": "-2",
+      "source": "配对 bootstrap"
+    },
+    "LedVsLPHi": {
+      "value": "+3",
+      "raw": "+3",
+      "source": "配对 bootstrap"
+    },
+    "LedVsLPLo": {
+      "value": -8,
+      "raw": "-8",
+      "source": "配对 bootstrap"
+    },
+    "LedVsLPN": {
+      "value": 40,
+      "raw": "40",
+      "source": "配对任务实例数"
+    },
+    "LedVsSyncD": {
+      "value": "+30",
+      "raw": "+30",
+      "source": "配对 bootstrap"
+    },
+    "LedVsSyncHi": {
+      "value": "+37",
+      "raw": "+37",
+      "source": "配对 bootstrap"
+    },
+    "LedVsSyncLo": {
+      "value": "+23",
+      "raw": "+23",
+      "source": "配对 bootstrap"
+    },
+    "LedVsSyncN": {
+      "value": 40,
+      "raw": "40",
+      "source": "配对任务实例数"
+    },
+    "LedgerFromLedgerOnly": {
+      "value": 888,
+      "raw": "888",
+      "source": "pipe_b3"
+    },
+    "LedgerFromLedgerPct": {
+      "value": 95,
+      "raw": "95",
+      "source": "pipe_b3"
+    },
+    "LedgerFromRoundOnly": {
+      "value": 0,
+      "raw": "0",
+      "source": "pipe_b3"
+    },
+    "LedgerReached": {
+      "value": 935,
+      "raw": "935",
+      "source": "pipe_b3"
+    },
+    "MainAbstain": {
+      "value": 0,
+      "raw": "0",
+      "source": "pipe_b1"
+    },
+    "MainAcc": {
+      "value": 5,
+      "raw": "5",
+      "source": "main"
+    },
+    "MainAdopt": {
+      "value": 58,
+      "raw": "58",
+      "source": "pipe_b1"
+    },
+    "MainAllRight": {
+      "value": 6,
+      "raw": "6",
+      "source": "pipe_b1"
+    },
+    "MainBlank": {
+      "value": 5,
+      "raw": "5",
+      "source": "pipe_b1"
+    },
+    "MainDescend": {
+      "value": 53,
+      "raw": "53",
+      "source": "pipe_b1"
+    },
+    "MainHi": {
+      "value": 7,
+      "raw": "7",
+      "source": "main"
+    },
+    "MainItems": {
+      "value": 1195,
+      "raw": "1195",
+      "source": "main"
+    },
+    "MainLo": {
+      "value": 3,
+      "raw": "3",
+      "source": "main"
+    },
+    "MainReach": {
+      "value": 8,
+      "raw": "8",
+      "source": "pipe_b1"
+    },
+    "MainReadState": {
+      "value": 240,
+      "raw": "240",
+      "source": "pipe_b1"
+    },
+    "MainRightUnseen": {
+      "value": 0,
+      "raw": "0",
+      "source": "pipe_b1"
+    },
+    "MainRuns": {
+      "value": 240,
+      "raw": "240",
+      "source": "pipe_b1"
+    },
+    "MainSomeRight": {
+      "value": 19,
+      "raw": "19",
+      "source": "pipe_b1"
+    },
+    "MainUnparsed": {
+      "value": 1,
+      "raw": "1",
+      "source": "pipe_b1"
+    },
+    "MainZeroRuns": {
+      "value": 220,
+      "raw": "220",
+      "source": "pipe_b1"
+    },
+    "MiniDatedAcc": {
+      "value": 2,
+      "raw": "2",
+      "source": "arms"
+    },
+    "MiniLPAcc": {
+      "value": 5,
+      "raw": "5",
+      "source": "arms"
+    },
+    "MiniLedgerAcc": {
+      "value": 40,
+      "raw": "40",
+      "source": "arms"
+    },
+    "NohistAcc": {
+      "value": 0,
+      "raw": "0",
+      "source": "nohist"
+    },
+    "NohistHi": {
+      "value": 0,
+      "raw": "0",
+      "source": "nohist"
+    },
+    "NohistItems": {
+      "value": 1905,
+      "raw": "1905",
+      "source": "nohist"
+    },
+    "NohistLo": {
+      "value": 0,
+      "raw": "0",
+      "source": "nohist"
+    },
+    "NohistRuns": {
+      "value": 640,
+      "raw": "640",
+      "source": "nohist"
+    },
+    "NumModels": {
+      "value": 6,
+      "raw": "6",
+      "source": "pipe_b1"
+    },
+    "NumScenarios": {
+      "value": 20,
+      "raw": "20",
+      "source": "scenarios.py"
+    },
+    "OracleAcc": {
+      "value": 96,
+      "raw": "96",
+      "source": "oracle"
+    },
+    "OracleFirstPass": {
+      "value": 87,
+      "raw": "87",
+      "source": "pipe_ctrl, 旧判据"
+    },
+    "OracleFirstPassStale": {
+      "value": 80,
+      "raw": "80",
+      "source": "pipe_ctrl, 旧判据"
+    },
+    "OracleHi": {
+      "value": 99,
+      "raw": "99",
+      "source": "oracle"
+    },
+    "OracleItems": {
+      "value": 474,
+      "raw": "474",
+      "source": "oracle"
+    },
+    "OracleLo": {
+      "value": 93,
+      "raw": "93",
+      "source": "oracle"
+    },
+    "OracleRuns": {
+      "value": 160,
+      "raw": "160",
+      "source": "oracle"
+    },
+    "PipeFiles": {
+      "value": 28700,
+      "raw": "28700",
+      "source": "pipeline_manifest.txt"
+    },
+    "PushAcc": {
+      "value": 95,
+      "raw": "95",
+      "source": "pipe_push"
+    },
+    "PushBatchAdopt": {
+      "value": 86,
+      "raw": "86",
+      "source": "pipe_push"
+    },
+    "PushBatchInit": {
+      "value": 67,
+      "raw": "67",
+      "source": "pipe_push"
+    },
+    "PushBatchMainAcc": {
+      "value": 14,
+      "raw": "14",
+      "source": "pipe_push"
+    },
+    "PushBatchMainItems": {
+      "value": 474,
+      "raw": "474",
+      "source": "pipe_push"
+    },
+    "PushBatchMainRuns": {
+      "value": 160,
+      "raw": "160",
+      "source": "pipe_push"
+    },
+    "PushBatchMainSawSummary": {
+      "value": 100,
+      "raw": "100",
+      "source": "pipe_push"
+    },
+    "PushBatchOracleAcc": {
+      "value": 96,
+      "raw": "96",
+      "source": "pipe_push"
+    },
+    "PushBatchOracleItems": {
+      "value": 480,
+      "raw": "480",
+      "source": "pipe_push"
+    },
+    "PushBatchOracleRuns": {
+      "value": 160,
+      "raw": "160",
+      "source": "pipe_push"
+    },
+    "PushBatchOracleSawSummary": {
+      "value": 98,
+      "raw": "98",
+      "source": "pipe_push"
+    },
+    "PushBatchReach": {
+      "value": 15,
+      "raw": "15",
+      "source": "pipe_push"
+    },
+    "PushItems": {
+      "value": 477,
+      "raw": "477",
+      "source": "pipe_push"
+    },
+    "PushRuns": {
+      "value": 160,
+      "raw": "160",
+      "source": "pipe_push"
+    },
+    "PushSawSummary": {
+      "value": 99,
+      "raw": "99",
+      "source": "pipe_push"
+    },
+    "PushVsPullD": {
+      "value": "+81",
+      "raw": "+81",
+      "source": "配对 bootstrap"
+    },
+    "PushVsPullHi": {
+      "value": "+86",
+      "raw": "+86",
+      "source": "配对 bootstrap"
+    },
+    "PushVsPullLo": {
+      "value": "+75",
+      "raw": "+75",
+      "source": "配对 bootstrap"
+    },
+    "PushVsPullN": {
+      "value": 157,
+      "raw": "157",
+      "source": "配对任务实例数"
+    },
+    "RepsPerCell": {
+      "value": 2,
+      "raw": "2",
+      "source": "pipe_b1"
+    },
+    "RoundFiles": {
+      "value": 160,
+      "raw": "160",
+      "source": "scenarios.py"
+    },
+    "Rounds": {
+      "value": 80,
+      "raw": "80",
+      "source": "scenarios.py"
+    },
+    "ShallowRight": {
+      "value": 0,
+      "raw": "0",
+      "source": "pipe_b1"
+    },
+    "ShallowRuns": {
+      "value": 180,
+      "raw": "180",
+      "source": "pipe_b1"
+    },
+    "SolAdopted": {
+      "value": 0,
+      "raw": "0",
+      "source": "pipe_b1"
+    },
+    "SolDescend": {
+      "value": 82,
+      "raw": "82",
+      "source": "pipe_b1"
+    },
+    "SolReached": {
+      "value": 23,
+      "raw": "23",
+      "source": "pipe_b1"
+    },
+    "SolRunsWithReach": {
+      "value": 7,
+      "raw": "7",
+      "source": "pipe_b1"
+    },
+    "SyncRound": {
+      "value": 6,
+      "raw": "6",
+      "source": "pipeline.py build_project"
+    },
+    "WrArmDocAcc": {
+      "value": 67,
+      "raw": "67",
+      "source": "write_r3"
+    },
+    "WrArmDocFiles": {
+      "value": 7.4,
+      "raw": "7.4",
+      "source": "write_r3"
+    },
+    "WrArmDocN": {
+      "value": 18,
+      "raw": "18",
+      "source": "write_r3"
+    },
+    "WrArmDocOK": {
+      "value": 12,
+      "raw": "12",
+      "source": "write_r3"
+    },
+    "WrArmDocRuns": {
+      "value": 29,
+      "raw": "29",
+      "source": "write_r3"
+    },
+    "WrArmModels": {
+      "value": 3,
+      "raw": "3",
+      "source": "write_r3"
+    },
+    "WrArmNodocAcc": {
+      "value": 71,
+      "raw": "71",
+      "source": "write_r3"
+    },
+    "WrArmNodocFiles": {
+      "value": 10.4,
+      "raw": "10.4",
+      "source": "write_r3"
+    },
+    "WrArmNodocN": {
+      "value": 17,
+      "raw": "17",
+      "source": "write_r3"
+    },
+    "WrArmNodocOK": {
+      "value": 12,
+      "raw": "12",
+      "source": "write_r3"
+    },
+    "WrArmNodocRuns": {
+      "value": 29,
+      "raw": "29",
+      "source": "write_r3"
+    },
+    "WrArmWorkAcc": {
+      "value": 0,
+      "raw": "0",
+      "source": "write_r3"
+    },
+    "WrArmWorkFiles": {
+      "value": 3.5,
+      "raw": "3.5",
+      "source": "write_r3"
+    },
+    "WrArmWorkN": {
+      "value": 18,
+      "raw": "18",
+      "source": "write_r3"
+    },
+    "WrArmWorkOK": {
+      "value": 0,
+      "raw": "0",
+      "source": "write_r3"
+    },
+    "WrArmWorkRuns": {
+      "value": 30,
+      "raw": "30",
+      "source": "write_r3"
+    },
+    "WrDocAcc": {
+      "value": 80,
+      "raw": "80",
+      "source": "write_r2"
+    },
+    "WrDocFalse": {
+      "value": 17,
+      "raw": "17",
+      "source": "write_r2"
+    },
+    "WrDocFalseN": {
+      "value": 60,
+      "raw": "60",
+      "source": "write_r2"
+    },
+    "WrDocFalsePct": {
+      "value": 28,
+      "raw": "28",
+      "source": "write_r2"
+    },
+    "WrDocModels": {
+      "value": 6,
+      "raw": "6",
+      "source": "write_r2"
+    },
+    "WrDocN": {
+      "value": 35,
+      "raw": "35",
+      "source": "write_r2"
+    },
+    "WrDocOK": {
+      "value": 28,
+      "raw": "28",
+      "source": "write_r2"
+    },
+    "WrDocToLedger": {
+      "value": 0,
+      "raw": "0",
+      "source": "write_r2"
+    },
+    "WrDocToState": {
+      "value": 28,
+      "raw": "28",
+      "source": "write_r2"
+    },
+    "WrJudgeAcc": {
+      "value": 86,
+      "raw": "86",
+      "source": "write_r1"
+    },
+    "WrJudgeFalse": {
+      "value": 3,
+      "raw": "3",
+      "source": "write_r1"
+    },
+    "WrJudgeFalseN": {
+      "value": 60,
+      "raw": "60",
+      "source": "write_r1"
+    },
+    "WrJudgeFalsePct": {
+      "value": 5,
+      "raw": "5",
+      "source": "write_r1"
+    },
+    "WrJudgeModels": {
+      "value": 6,
+      "raw": "6",
+      "source": "write_r1"
+    },
+    "WrJudgeN": {
+      "value": 36,
+      "raw": "36",
+      "source": "write_r1"
+    },
+    "WrJudgeOK": {
+      "value": 31,
+      "raw": "31",
+      "source": "write_r1"
+    },
+    "WrJudgeWrong": {
+      "value": 0,
+      "raw": "0",
+      "source": "write_r1"
+    },
+    "WrWorkBlind": {
+      "value": 2,
+      "raw": "2",
+      "source": "write_r3"
+    },
+    "WrWorkEdited": {
+      "value": 0,
+      "raw": "0",
+      "source": "write_r3"
+    },
+    "WrWorkRaw": {
+      "value": 28,
+      "raw": "28",
+      "source": "write_r3"
+    },
+    "WrWorkValCurrent": {
+      "value": 7,
+      "raw": "7",
+      "source": "write_r3"
+    },
+    "WrWorkValN": {
+      "value": 18,
+      "raw": "18",
+      "source": "write_r3"
+    },
+    "WrWorkValStale": {
+      "value": 11,
+      "raw": "11",
+      "source": "write_r3"
+    }
+  }
+}

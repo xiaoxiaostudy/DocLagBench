@@ -1,0 +1,10 @@
+# Core runtime dependency for live OpenAI-compatible API evaluation runs
+# (Note: deterministic workspace synthesis, 6-gate verification, scorer self-tests,
+# and --dry job previews require only the Python 3.9+ standard library.)
+httpx>=0.24.0
+
+# Optional dependencies for regenerating paper figures via `make_results.py`:
+# matplotlib>=3.7.0
+# numpy>=1.24.0
+# SciencePlots>=2.1.0
+# tueplots>=0.0.15

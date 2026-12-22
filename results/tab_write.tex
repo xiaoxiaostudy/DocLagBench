@@ -1,0 +1,19 @@
+%% 由 make_results.py 生成，勿手改。
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcll}
+\toprule
+Task framing & M & Detected & Edit target \\
+\midrule
+Explicit \texttt{supersedes} (\texttt{r1}) & 6 & 31/36 (86\,\%) & Decision log \\
+``Update docs'' (\texttt{r2}) & 6 & 28/35 (80\,\%) & Summ.~28/28; log~0 \\
+\quad Same prompt (\texttt{r3-doc}) & 3 & 12/18 (67\,\%) & Summary overwrite \\
+\quad Edit schema (\texttt{r3-nodoc}) & 3 & 12/17 (71\,\%) & Summary overwrite \\
+\rowcolor{rowwarn}\textbf{Normal work (\texttt{r3-work})} & 3 & \textbf{0/18 (0\,\%)} & \textbf{None (0/30 edited)} \\
+\bottomrule
+\end{tabular}
+\caption{Write-side pilot: self-maintenance depends on task framing, not capability (M = models; 2 reps/cell, no CIs). In \texttt{r3}, three Claude~5.5 models were excluded in full due to deterministic API rejection on \texttt{doc}; in \texttt{r3-work}, agents read raw logs in 28/30 runs and used the current value on 7/18 stale items without editing any file.}
+\label{tab:write}
+\end{table}

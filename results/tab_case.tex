@@ -1,0 +1,19 @@
+%% 由 make_results.py 生成，勿手改。
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrr}
+\toprule
+Setting & Log & Summ. & Output & Verdict \\
+\midrule
+input truncation & 18~(r7) & 10 & \textbf{10} & stale value \\
+decimal places & 4~(r18) & 1 & \textbf{1} & stale value \\
+parallel runs & 12~(r19) & 8 & \textbf{8} & stale value \\
+cost cap & 0.08~(r16) & 0.1 & \textbf{0.1} & stale value \\
+items per unit & 15~(r11) & 20 & \textbf{20} & stale value \\
+\bottomrule
+\end{tabular}
+\caption{Case study: GPT-6.2 Sol retrieved every updated log line via its own search calls, yet copied all five outdated values from the summary. Run \texttt{s7|0|gpt-6.2-sol-azure|80|main|RI|base|1} (round numbers in parentheses). Verbatim Chinese search hits are quoted in Appendix~\ref{app:case}.}
+\label{tab:case}
+\end{table}

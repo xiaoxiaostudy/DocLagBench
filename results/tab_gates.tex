@@ -1,0 +1,22 @@
+%% 由 make_results.py 生成，勿手改。
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Acc. & Checked & Exposed & Adopted \\
+\midrule
+Sonnet 5.5 & 17\,\% & 55\,\% & 18\,\% & 33/35 \\
+Fable 5.2 & 4\,\% & 20\,\% & 4\,\% & 8/9 \\
+Opus 5.5 & 4\,\% & 65\,\% & 8\,\% & 8/15 \\
+Haiku 5.5 & 3\,\% & 40\,\% & 4\,\% & 6/9 \\
+\rowcolor{rowwarn}GPT-6.2 Sol & 0\,\% & \textbf{82\,\%} & 12\,\% & \textbf{0/23} \\
+GPT-5.4 mini & 0\,\% & 57\,\% & 2\,\% & 0/4 \\
+\midrule
+\rowcolor{rowsum}\textbf{All models} & \textbf{5\,\%} & 53\,\% & 8\,\% & 55/95 \\
+\bottomrule
+\end{tabular}
+\caption{Per-model performance on outdated settings in the baseline condition. \emph{Checked}: runs opening any round log outside \texttt{docs/}. \emph{Exposed}: outdated settings whose updated log line entered the context. \emph{Adopted}: exposed settings answered correctly. Models rank oppositely on checking and adoption.}
+\label{tab:gates}
+\end{table}

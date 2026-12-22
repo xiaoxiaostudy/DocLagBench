@@ -1,0 +1,6 @@
+task_framing,arm_id,models_evaluated,detected_fraction,detected_num,detected_den,detected_pct,edit_target
+Explicit supersedes (r1),r1,6,31/36 (86%),31,36,86,Decision log
+"""Update docs"" (r2)",r2,6,28/35 (80%),28,35,80,"Summ. 28/28; log 0"
+Same prompt (r3-doc),r3-doc,3,12/18 (67%),12,18,67,Summary overwrite
+Edit schema (r3-nodoc),r3-nodoc,3,12/17 (71%),12,17,71,Summary overwrite
+Normal work (r3-work),r3-work,3,0/18 (0%),0,18,0,None (0/30 edited)

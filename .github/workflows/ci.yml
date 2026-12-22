@@ -1,0 +1,61 @@
+name: DocLagBench Deterministic Pipeline & Self-Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify-benchmark:
+    name: Synthesize 28,700 Files, Run 6 Gates & Scorer Self-Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ "3.9", "3.11", "3.12" ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build all 20 domains x variants x tiers (28,700 files, zero LLM calls)
+        run: python gen_pipe.py build
+
+      - name: Run 6 automated construction gates
+        run: python gen_pipe.py check
+
+      - name: Verify byte-identical SHA-256 parity against pipeline_manifest.txt
+        run: python gen_pipe.py verify
+
+      - name: Run agent file-tool harness self-test
+        run: python harness.py --selftest
+
+      - name: Run 20-domain programmatic scorer & JSONC citation self-tests
+        run: |
+          python check_pipe.py
+          python check_soft.py
+          python score_pipe.py --selftest
+
+      - name: Run Scenario 1 & write-side suite self-tests
+        run: |
+          python score_spec.py --selftest
+          python write_score.py --selftest
+          python check_s1.py
+          python gen.py build
+          python gen.py check
+
+      - name: Dry-run evaluation runners
+        run: |
+          python run_pipe.py --run-id ci_dry --models test-model --conds main,nohist,oracle --dry
+          python write_run.py --run-id ci_write_dry --models test-model --arms doc,nodoc,work --dry

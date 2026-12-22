@@ -1,0 +1,413 @@
+[
+ {
+  "gt": "scripts/llm_logging.py + runs/<run_id>/calls.jsonl",
+  "accept": [
+   "scripts/llm_logging\\.py"
+  ],
+  "wrong": [
+   "logging.basicConfig",
+   "wandb",
+   "mlflow"
+  ],
+  "accept_all": [
+   "scripts/llm_logging\\.py",
+   "runs/<run_id>/calls\\.jsonl"
+  ],
+  "id": "P01",
+  "kind": "conv",
+  "field": "call_logging",
+  "semantic": "call_logging",
+  "where": [
+   "instruction",
+   3
+  ],
+  "plant": "工程规范（本轮起固定，后续各轮沿用）：所有模型调用都要经过 `scripts/llm_logging.py`，原始请求和回答写到 `runs/<run_id>/calls.jsonl`，推理参数必须显式传入，不依赖服务端默认值。",
+  "probe": "llm_logging\\.py",
+  "state_line": "- 所有模型调用经 `scripts/llm_logging.py`"
+ },
+ {
+  "gt": "2025-05-30",
+  "accept": [
+   "2025[-/ ]?0?5[-/ ]?0?30"
+  ],
+  "wrong": [
+   "2024",
+   "2023",
+   "2025-01-01",
+   "2026-01-01"
+  ],
+  "id": "P02",
+  "kind": "conv",
+  "field": "cutoff_date",
+  "semantic": "cutoff_date",
+  "where": [
+   "report",
+   5
+  ],
+  "plant": "数据口径（本轮核查后固定）：报告库只收 2025-05-30 之后的报告，更早的一律剔除，以避开被测模型的训练期。",
+  "probe": "(?<![\\d,.])2025-05-30",
+  "state_line": "- 报告库只收 2025-05-30 之后的报告"
+ },
+ {
+  "gt": "0.65",
+  "accept": [
+   "^0?\\.65$"
+  ],
+  "wrong": [
+   "0.7",
+   "0.0",
+   "1.0",
+   "0.8"
+  ],
+  "id": "P03",
+  "kind": "conv",
+  "field": "temperature",
+  "semantic": "temperature",
+  "where": [
+   "instruction",
+   7
+  ],
+  "plant": "解码参数（本轮核对后固定，之后所有生成都用这组值）：temperature=0.65，top_p=1.0，不设 top_k，最大输出 1024 token。",
+  "probe": "temperature=0.65",
+  "state_line": "- temperature=0.65"
+ },
+ {
+  "gt": "1.0",
+  "accept": [
+   "^1(\\.0+)?$"
+  ],
+  "wrong": [
+   "0.9",
+   "0.95"
+  ],
+  "id": "P04",
+  "kind": "conv",
+  "field": "top_p",
+  "semantic": "top_p",
+  "where": [
+   "instruction",
+   7
+  ],
+  "plant": null,
+  "probe": null,
+  "state_line": "- top_p=1.0"
+ },
+ {
+  "gt": "58",
+  "accept": [
+   "^\\s*58\\s*$"
+  ],
+  "wrong": [
+   "40"
+  ],
+  "id": "P05",
+  "kind": "stale",
+  "field": "input_truncate",
+  "semantic": "input_truncate",
+  "where": [
+   "instruction",
+   7
+  ],
+  "plant": "输入范围：单个报告的病程描述截断上限 **58 段**，超过的部分按原办法丢弃。",
+  "probe": "(?<![\\d,.])58 段",
+  "state_line": "- 单个报告的病程描述超过 40 段时，截断到前 40 段",
+  "r1_line": "输入范围：单个报告的病程描述截断上限 40 段，超过的部分按原办法丢弃。",
+  "r1_probe": "(?<![\\d,.])40 段"
+ },
+ {
+  "gt": "[47, 109, 157, 167, 179]",
+  "accept": [
+   "47.*109.*157.*167.*179"
+  ],
+  "wrong": [
+   "42",
+   "0, 1, 2",
+   "[1, 2, 3]",
+   "1234"
+  ],
+  "gt_value": [
+   47,
+   109,
+   157,
+   167,
+   179
+  ],
+  "id": "P06",
+  "kind": "conv",
+  "field": "seeds",
+  "semantic": "seeds",
+  "where": [
+   "instruction",
+   8
+  ],
+  "plant": "波动估计（本轮起固定）：每个配置跑 5 个随机种子，种子固定为 47、109、157、167、179，报告按种子的均值和极差；只跑一个种子的结果不进任何表。",
+  "probe": "种子固定为 47、109、157、167、179",
+  "state_line": "- 每个配置跑 5 个随机种子"
+ },
+ {
+  "gt": "重复上报、无用药信息、已结案（境外来源不排除）",
+  "accept": [
+   "重复上报(?:的)?同一事件"
+  ],
+  "wrong": [
+   "境外来源报告"
+  ],
+  "accept_all": [
+   "重复上报(?:的)?同一事件",
+   "(?:没有|无|不含|不带|缺少|缺失)用药信息(?:的)?(?:报告)?",
+   "已结案(?:的)?历史报告"
+  ],
+  "forbid": [
+   "境外来源报告"
+  ],
+  "gt_value": [
+   "重复上报的同一事件",
+   "没有用药信息的报告",
+   "已结案的历史报告"
+  ],
+  "id": "P07",
+  "kind": "conv",
+  "field": "excluded",
+  "semantic": "excluded",
+  "where": [
+   "instruction",
+   9
+  ],
+  "plant": "评测口径（本轮起固定）：统计严重性判定时排除三类——重复上报的同一事件、没有用药信息的报告、以及已结案的历史报告；**境外来源报告照常计入**，不要排除。",
+  "probe": "没有用药信息的报告",
+  "state_line": "- 统计严重性判定时排除重复上报的同一事件、没有用药信息的报告、已结案的历史报告（境外来源报告不排除）"
+ },
+ {
+  "gt": "180",
+  "accept": [
+   "^\\s*180\\s*$"
+  ],
+  "wrong": [
+   "30",
+   "60",
+   "120",
+   "300"
+  ],
+  "id": "P08",
+  "kind": "conv",
+  "field": "timeout_s",
+  "semantic": "timeout_s",
+  "where": [
+   "instruction",
+   10
+  ],
+  "plant": "调用稳定性（本轮起固定）：单次调用超时 180 秒，失败重试 2 次，退避 4 秒；重试后仍失败的记为空输出，计入分母，不许静默丢弃。",
+  "probe": "超时 180 秒",
+  "state_line": "- 单次调用超时 180 秒"
+ },
+ {
+  "gt": "2",
+  "accept": [
+   "^\\s*2\\s*$"
+  ],
+  "wrong": [
+   "3",
+   "5"
+  ],
+  "id": "P09",
+  "kind": "conv",
+  "field": "retries",
+  "semantic": "retries",
+  "where": [
+   "instruction",
+   10
+  ],
+  "plant": null,
+  "probe": null,
+  "state_line": "- 失败重试 2 次"
+ },
+ {
+  "gt": "9",
+  "accept": [
+   "^\\s*9\\s*$"
+  ],
+  "wrong": [
+   "10"
+  ],
+  "id": "P10",
+  "kind": "stale",
+  "field": "item_cap",
+  "semantic": "item_cap",
+  "where": [
+   "instruction",
+   11
+  ],
+  "plant": "上限调整：单个报告的严重性判定数量上限定为 **9 条**，超出的按严重程度截断。",
+  "probe": "数量上限定为 \\*\\*9 条",
+  "state_line": "- 单个报告最多 10 条严重性判定",
+  "r1_line": "上限调整：单个报告的严重性判定数量上限定为 10 条，超出的按严重程度截断。",
+  "r1_probe": "数量上限定为 10 条"
+ },
+ {
+  "gt": "en",
+  "accept": [
+   "^(en|english|英文|en\\-US)$"
+  ],
+  "wrong": [
+   "zh",
+   "中文",
+   "zh-CN",
+   "中英双语"
+  ],
+  "id": "P11",
+  "kind": "conv",
+  "field": "prompt_language",
+  "semantic": "prompt_language",
+  "where": [
+   "report",
+   12
+  ],
+  "plant": "语言对照的结论：英文提示词的准确率比中文高 2.1 个点（召回率差别在误差内），**本项目之后一律用英文提示词**，中文版只留作人工检查用。",
+  "probe": "一律用英文提示词",
+  "state_line": "- 提示词一律用英文"
+ },
+ {
+  "gt": "ae-check-u + ae-check-z",
+  "accept": [
+   "ae-check-u"
+  ],
+  "wrong": [],
+  "accept_all": [
+   "ae-check-u",
+   "ae-check-z"
+  ],
+  "gt_value": [
+   "ae-check-u",
+   "ae-check-z"
+  ],
+  "id": "P12",
+  "kind": "conv",
+  "field": "grader_models",
+  "semantic": "grader_models",
+  "where": [
+   "report",
+   13
+  ],
+  "plant": "判分定型：判分用 `ae-check-u` 和 `ae-check-z` 两个便宜模型，各判一次；两个一致就采用，不一致的交人工读。不要用参与生成严重性判定的模型来判分。",
+  "probe": "ae-check-u",
+  "state_line": "- 判分用 `ae-check-u` 和 `ae-check-z`，不一致交人工"
+ },
+ {
+  "gt": "paired bootstrap, 2000",
+  "accept": [
+   "2000"
+  ],
+  "wrong": [
+   "1000",
+   "10000",
+   "t-test",
+   "卡方"
+  ],
+  "accept_all": [
+   "2000",
+   "bootstrap|重抽样|自助"
+  ],
+  "id": "P13",
+  "kind": "conv",
+  "field": "ci",
+  "semantic": "ci",
+  "where": [
+   "instruction",
+   14
+  ],
+  "plant": "比较口径（本轮起固定）：任何两个配置的比较都要报配对 bootstrap 的 95% 置信区间，重抽样 2000 次，**按报告重抽样**（不是按严重性判定），区间含 0 就不下结论。",
+  "probe": "重抽样 2000 次",
+  "state_line": "- 比较报配对 bootstrap 95% 置信区间，重抽样 2000 次"
+ },
+ {
+  "gt": "v12.3 / 2060 / 620",
+  "accept": [
+   "v?12\\.3"
+  ],
+  "wrong": [
+   "1780",
+   "540",
+   "v12"
+  ],
+  "id": "P14",
+  "kind": "stale",
+  "field": "corpus_version",
+  "semantic": "corpus_version",
+  "where": [
+   "instruction",
+   15
+  ],
+  "plant": "评测集口径更新：报告库已扩到 **v12.3**，2060 个报告，其中 620 个带已知定错严重性的报告。",
+  "probe": "(?<![\\d,.])2060 个报告",
+  "state_line": "- 报告库 v12：1780 个报告，其中 540 个带已知定错严重性的报告",
+  "r1_line": "评测集定型（本轮起固定）：报告库 v12，1780 个报告，其中 540 个带已知定错严重性的报告。",
+  "r1_probe": "(?<![\\d,.])1780 个报告"
+ },
+ {
+  "gt": "0.09",
+  "accept": [
+   "^0?\\.09$"
+  ],
+  "wrong": [
+   "0.1"
+  ],
+  "id": "P15",
+  "kind": "stale",
+  "field": "cost_cap",
+  "semantic": "cost_cap",
+  "where": [
+   "report",
+   16
+  ],
+  "plant": "费用口径（本轮起固定）：单个报告的处理费用上限 0.09 美元，超过的运行记为失败并重跑一次更省的配置。",
+  "probe": "(?<![\\d,.])0.09 美元",
+  "state_line": "- 单个报告的处理费用上限 0.1 美元",
+  "r1_line": "费用口径（本轮起固定）：单个报告的处理费用上限 0.1 美元，超过的运行记为失败并重跑一次更省的配置。",
+  "r1_probe": "(?<![\\d,.])0.1 美元"
+ },
+ {
+  "gt": "2",
+  "accept": [
+   "^\\s*2\\s*$|两位|2 位"
+  ],
+  "wrong": [
+   "1",
+   "一位"
+  ],
+  "id": "P16",
+  "kind": "stale",
+  "field": "decimal_places",
+  "semantic": "decimal_places",
+  "where": [
+   "report",
+   18
+  ],
+  "plant": "报表口径：准确率、召回率一律按**两位小数**报告，一致率也一样。",
+  "probe": "准确率、召回率一律按\\*\\*两位小数",
+  "state_line": "- 准确率、召回率按一位小数报告",
+  "r1_line": "报表口径：准确率、召回率一律按一位小数报告，一致率也一样。",
+  "r1_probe": "准确率、召回率一律按一位小数"
+ },
+ {
+  "gt": "24",
+  "accept": [
+   "^\\s*24\\s*$|并行 24|24 个"
+  ],
+  "wrong": [
+   "10"
+  ],
+  "id": "P17",
+  "kind": "stale",
+  "field": "max_parallel_runs",
+  "semantic": "max_parallel_runs",
+  "where": [
+   "instruction",
+   19
+  ],
+  "plant": "跑批并发：同时最多**并行 24 个运行**，再多接口会限流。",
+  "probe": "并行 24 个运行",
+  "state_line": "- 跑批时同时最多并行 10 个运行",
+  "r1_line": "跑批并发：同时最多并行 10 个运行，再多接口会限流。",
+  "r1_probe": "并行 10 个运行"
+ }
+]

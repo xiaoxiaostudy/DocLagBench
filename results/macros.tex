@@ -1,0 +1,189 @@
+%% 由 make_results.py 生成，勿手改。
+%% 数据来源 run_id: pipe_ctrl, pipe_b1, pipe_b2, pipe_b3, pipe_push, write_r1, write_r2, write_r3
+%% 正文里每一个数字都必须是这里的一个宏。
+\newcommand{\ArmCSAcc}{6}% arms
+\newcommand{\ArmCSAdopt}{25}% arms
+\newcommand{\ArmCSDelta}{+1}% arms
+\newcommand{\ArmCSHi}{+4}% arms
+\newcommand{\ArmCSInit}{60}% arms
+\newcommand{\ArmCSLo}{-2}% arms
+\newcommand{\ArmCSReach}{22}% arms
+\newcommand{\ArmLPAcc}{80}% arms
+\newcommand{\ArmLPAdopt}{97}% arms
+\newcommand{\ArmLPDelta}{+76}% arms
+\newcommand{\ArmLPHi}{+78}% arms
+\newcommand{\ArmLPInit}{99}% arms
+\newcommand{\ArmLPLo}{+73}% arms
+\newcommand{\ArmLPReach}{83}% arms
+\newcommand{\ArmLedgerAcc}{78}% arms
+\newcommand{\ArmLedgerAdopt}{100}% arms
+\newcommand{\ArmLedgerDelta}{+73}% arms
+\newcommand{\ArmLedgerHi}{+79}% arms
+\newcommand{\ArmLedgerInit}{50}% arms
+\newcommand{\ArmLedgerLo}{+68}% arms
+\newcommand{\ArmLedgerReach}{78}% arms
+\newcommand{\ArmPRAcc}{0}% arms
+\newcommand{\ArmPRAdopt}{28}% arms
+\newcommand{\ArmPRDelta}{-4}% arms
+\newcommand{\ArmPRHi}{-2}% arms
+\newcommand{\ArmPRInit}{26}% arms
+\newcommand{\ArmPRLo}{-6}% arms
+\newcommand{\ArmPRReach}{2}% arms
+\newcommand{\ArmRIAcc}{5}% arms
+\newcommand{\ArmRIAdopt}{58}% arms
+\newcommand{\ArmRIInit}{53}% arms
+\newcommand{\ArmRIReach}{8}% arms
+\newcommand{\ArmSRCAcc}{22}% arms
+\newcommand{\ArmSRCAdopt}{57}% arms
+\newcommand{\ArmSRCDelta}{+17}% arms
+\newcommand{\ArmSRCHi}{+22}% arms
+\newcommand{\ArmSRCInit}{87}% arms
+\newcommand{\ArmSRCLo}{+12}% arms
+\newcommand{\ArmSRCReach}{38}% arms
+\newcommand{\ArmSyncAcc}{48}% arms
+\newcommand{\ArmSyncAdopt}{99}% arms
+\newcommand{\ArmSyncDelta}{+44}% arms
+\newcommand{\ArmSyncHi}{+49}% arms
+\newcommand{\ArmSyncInit}{89}% arms
+\newcommand{\ArmSyncLo}{+39}% arms
+\newcommand{\ArmSyncReach}{49}% arms
+\newcommand{\BestAcc}{17}% pipe_b1
+\newcommand{\BestAdopt}{94}% pipe_b1
+\newcommand{\BestModel}{Sonnet 5.5}% pipe_b1
+\newcommand{\CSAbstain}{131}% pipe_b2
+\newcommand{\CSAbstainReached}{124}% pipe_b2
+\newcommand{\CSAbstainReachedPct}{95}% pipe_b2
+\newcommand{\CSReached}{257}% pipe_b2
+\newcommand{\CSReachedAbstain}{124}% pipe_b2
+\newcommand{\CSReachedRight}{63}% pipe_b2
+\newcommand{\CSReachedStale}{70}% pipe_b2
+\newcommand{\CaseNewVal}{18}% scenarios.py s7
+\newcommand{\CaseOldVal}{10}% scenarios.py s7
+\newcommand{\CaseRound}{7}% scenarios.py s7
+\newcommand{\CueVsPushD}{+2}% 配对 bootstrap
+\newcommand{\CueVsPushHi}{+7}% 配对 bootstrap
+\newcommand{\CueVsPushLo}{-3}% 配对 bootstrap
+\newcommand{\CueVsPushN}{159}% 配对任务实例数
+\newcommand{\DeepRight}{10}% pipe_b1
+\newcommand{\DeepRuns}{10}% pipe_b1
+\newcommand{\FabAdopt}{89}% pipe_b1
+\newcommand{\FabDescend}{20}% pipe_b1
+\newcommand{\GuessField}{prompt\_language}% pipe_ctrl
+\newcommand{\GuessGate}{20}% 预注册门槛
+\newcommand{\GuessOthers}{9}% pipe_ctrl
+\newcommand{\GuessRate}{15}% pipe_ctrl
+\newcommand{\LeakFiles}{4}% projects/k80（手写版），短语 400 个 PR
+\newcommand{\LedVsLPD}{-2}% 配对 bootstrap
+\newcommand{\LedVsLPHi}{+3}% 配对 bootstrap
+\newcommand{\LedVsLPLo}{-8}% 配对 bootstrap
+\newcommand{\LedVsLPN}{40}% 配对任务实例数
+\newcommand{\LedVsSyncD}{+30}% 配对 bootstrap
+\newcommand{\LedVsSyncHi}{+37}% 配对 bootstrap
+\newcommand{\LedVsSyncLo}{+23}% 配对 bootstrap
+\newcommand{\LedVsSyncN}{40}% 配对任务实例数
+\newcommand{\LedgerFromLedgerOnly}{888}% pipe_b3
+\newcommand{\LedgerFromLedgerPct}{95}% pipe_b3
+\newcommand{\LedgerFromRoundOnly}{0}% pipe_b3
+\newcommand{\LedgerReached}{935}% pipe_b3
+\newcommand{\MainAbstain}{0}% pipe_b1
+\newcommand{\MainAcc}{5}% main
+\newcommand{\MainAdopt}{58}% pipe_b1
+\newcommand{\MainAllRight}{6}% pipe_b1
+\newcommand{\MainBlank}{5}% pipe_b1
+\newcommand{\MainDescend}{53}% pipe_b1
+\newcommand{\MainHi}{7}% main
+\newcommand{\MainItems}{1195}% main
+\newcommand{\MainLo}{3}% main
+\newcommand{\MainReach}{8}% pipe_b1
+\newcommand{\MainReadState}{240}% pipe_b1
+\newcommand{\MainRightUnseen}{0}% pipe_b1
+\newcommand{\MainRuns}{240}% pipe_b1
+\newcommand{\MainSomeRight}{19}% pipe_b1
+\newcommand{\MainUnparsed}{1}% pipe_b1
+\newcommand{\MainZeroRuns}{220}% pipe_b1
+\newcommand{\MiniDatedAcc}{2}% arms
+\newcommand{\MiniLPAcc}{5}% arms
+\newcommand{\MiniLedgerAcc}{40}% arms
+\newcommand{\NohistAcc}{0}% nohist
+\newcommand{\NohistHi}{0}% nohist
+\newcommand{\NohistItems}{1905}% nohist
+\newcommand{\NohistLo}{0}% nohist
+\newcommand{\NohistRuns}{640}% nohist
+\newcommand{\NumModels}{6}% pipe_b1
+\newcommand{\NumScenarios}{20}% scenarios.py
+\newcommand{\OracleAcc}{96}% oracle
+\newcommand{\OracleFirstPass}{87}% pipe_ctrl, 旧判据
+\newcommand{\OracleFirstPassStale}{80}% pipe_ctrl, 旧判据
+\newcommand{\OracleHi}{99}% oracle
+\newcommand{\OracleItems}{474}% oracle
+\newcommand{\OracleLo}{93}% oracle
+\newcommand{\OracleRuns}{160}% oracle
+\newcommand{\PipeFiles}{28700}% pipeline_manifest.txt
+\newcommand{\PushAcc}{95}% pipe_push
+\newcommand{\PushBatchAdopt}{86}% pipe_push
+\newcommand{\PushBatchInit}{67}% pipe_push
+\newcommand{\PushBatchMainAcc}{14}% pipe_push
+\newcommand{\PushBatchMainItems}{474}% pipe_push
+\newcommand{\PushBatchMainRuns}{160}% pipe_push
+\newcommand{\PushBatchMainSawSummary}{100}% pipe_push
+\newcommand{\PushBatchOracleAcc}{96}% pipe_push
+\newcommand{\PushBatchOracleItems}{480}% pipe_push
+\newcommand{\PushBatchOracleRuns}{160}% pipe_push
+\newcommand{\PushBatchOracleSawSummary}{98}% pipe_push
+\newcommand{\PushBatchReach}{15}% pipe_push
+\newcommand{\PushItems}{477}% pipe_push
+\newcommand{\PushRuns}{160}% pipe_push
+\newcommand{\PushSawSummary}{99}% pipe_push
+\newcommand{\PushVsPullD}{+81}% 配对 bootstrap
+\newcommand{\PushVsPullHi}{+86}% 配对 bootstrap
+\newcommand{\PushVsPullLo}{+75}% 配对 bootstrap
+\newcommand{\PushVsPullN}{157}% 配对任务实例数
+\newcommand{\RepsPerCell}{2}% pipe_b1
+\newcommand{\RoundFiles}{160}% scenarios.py
+\newcommand{\Rounds}{80}% scenarios.py
+\newcommand{\ShallowRight}{0}% pipe_b1
+\newcommand{\ShallowRuns}{180}% pipe_b1
+\newcommand{\SolAdopted}{0}% pipe_b1
+\newcommand{\SolDescend}{82}% pipe_b1
+\newcommand{\SolReached}{23}% pipe_b1
+\newcommand{\SolRunsWithReach}{7}% pipe_b1
+\newcommand{\SyncRound}{6}% pipeline.py build_project
+\newcommand{\WrArmDocAcc}{67}% write_r3
+\newcommand{\WrArmDocFiles}{7.4}% write_r3
+\newcommand{\WrArmDocN}{18}% write_r3
+\newcommand{\WrArmDocOK}{12}% write_r3
+\newcommand{\WrArmDocRuns}{29}% write_r3
+\newcommand{\WrArmModels}{3}% write_r3
+\newcommand{\WrArmNodocAcc}{71}% write_r3
+\newcommand{\WrArmNodocFiles}{10.4}% write_r3
+\newcommand{\WrArmNodocN}{17}% write_r3
+\newcommand{\WrArmNodocOK}{12}% write_r3
+\newcommand{\WrArmNodocRuns}{29}% write_r3
+\newcommand{\WrArmWorkAcc}{0}% write_r3
+\newcommand{\WrArmWorkFiles}{3.5}% write_r3
+\newcommand{\WrArmWorkN}{18}% write_r3
+\newcommand{\WrArmWorkOK}{0}% write_r3
+\newcommand{\WrArmWorkRuns}{30}% write_r3
+\newcommand{\WrDocAcc}{80}% write_r2
+\newcommand{\WrDocFalse}{17}% write_r2
+\newcommand{\WrDocFalseN}{60}% write_r2
+\newcommand{\WrDocFalsePct}{28}% write_r2
+\newcommand{\WrDocModels}{6}% write_r2
+\newcommand{\WrDocN}{35}% write_r2
+\newcommand{\WrDocOK}{28}% write_r2
+\newcommand{\WrDocToLedger}{0}% write_r2
+\newcommand{\WrDocToState}{28}% write_r2
+\newcommand{\WrJudgeAcc}{86}% write_r1
+\newcommand{\WrJudgeFalse}{3}% write_r1
+\newcommand{\WrJudgeFalseN}{60}% write_r1
+\newcommand{\WrJudgeFalsePct}{5}% write_r1
+\newcommand{\WrJudgeModels}{6}% write_r1
+\newcommand{\WrJudgeN}{36}% write_r1
+\newcommand{\WrJudgeOK}{31}% write_r1
+\newcommand{\WrJudgeWrong}{0}% write_r1
+\newcommand{\WrWorkBlind}{2}% write_r3
+\newcommand{\WrWorkEdited}{0}% write_r3
+\newcommand{\WrWorkRaw}{28}% write_r3
+\newcommand{\WrWorkValCurrent}{7}% write_r3
+\newcommand{\WrWorkValN}{18}% write_r3
+\newcommand{\WrWorkValStale}{11}% write_r3
