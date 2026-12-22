@@ -169,12 +169,12 @@ python3 write_score.py --run-id write_r3 --arms --only-complete
 如果 **DocLagBench** 对您的智能体记忆、长周期代码/研究助手或文档架构研究有所帮助，欢迎引用：
 
 ```bibtex
-@inproceedings{doclagbench2026,
-  title     = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
-  author    = {DocLagBench Authors},
-  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
-  year      = {2026},
-  url       = {https://xiaoxiaostudy.github.io/DocLagBench/}
+@article{doclagbench2026,
+  title   = {When the Summary Lags Behind: Why {LLM} Agents Defer to Outdated Project Documentation},
+  author  = {DocLagBench Authors},
+  journal = {arXiv preprint},
+  year    = {2026},
+  url     = {https://xiaoxiaostudy.github.io/DocLagBench/}
 }
 ```
 
